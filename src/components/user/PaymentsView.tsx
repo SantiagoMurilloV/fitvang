@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
-import { differenceInCalendarDays } from 'date-fns';
+import { differenceInCalendarDays, subDays } from 'date-fns';
 import { CheckCircle2, XCircle, ExternalLink, Copy, Landmark, ImageUp, Clock3, X, CalendarClock } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Card } from '@/components/shared/Card';
@@ -266,11 +266,15 @@ export function PaymentsView() {
 
   const planActual = plan.data?.plan ?? null;
   const alDia = pagos.isSuccess && pendientes.length === 0;
-  // Renovación self-service: solo desde 2 días antes del vencimiento y sin deudas
+  // Renovación self-service: solo desde 3 días antes del vencimiento y sin deudas
+  // (mismo umbral que /plans/me/renovar en el backend — mantener sincronizados)
   const diasRestantes = planActual
     ? differenceInCalendarDays(new Date(planActual.fechaFin + 'T12:00:00'), new Date())
     : null;
-  const puedeRenovar = !!planActual && alDia && diasRestantes !== null && diasRestantes <= 2;
+  const puedeRenovar = !!planActual && alDia && diasRestantes !== null && diasRestantes <= 3;
+  const aperturaRenovacion = planActual
+    ? subDays(new Date(planActual.fechaFin + 'T12:00:00'), 3)
+    : null;
 
   function pagarCargo(p: PayRow) {
     setModal({
@@ -336,6 +340,11 @@ export function PaymentsView() {
           <div>
             <p className="text-sm font-semibold">Estás al día</p>
             <p className="text-xs text-muted-foreground">No tienes pagos pendientes. ¡A entrenar!</p>
+            {aperturaRenovacion && (
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Podrás renovar tu plan desde el {aperturaRenovacion.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })}.
+              </p>
+            )}
           </div>
         </Card>
       )}
