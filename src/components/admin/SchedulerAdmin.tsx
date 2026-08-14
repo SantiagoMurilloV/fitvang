@@ -381,26 +381,38 @@ function ClassForm({ trainingTypes, plans, templates, onSuccess, onDraftChange }
 }
 
 /* ─── Edit Template Modal ────────────────────────────────────────────── */
-function EditTemplateModal({ template, trainingTypes, onClose, onSaved }: {
-  template: Template;
+function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
+  group: TemplateGroup;
   trainingTypes: TrainingType[];
+  plans: PlanType[];
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const template = group.representative;
   const [nombre, setNombre] = useState(template.nombre);
   const [horaInicio, setHoraInicio] = useState(template.horaInicio.slice(0, 5));
   const [capacidadMax, setCapacidadMax] = useState(String(template.capacidadMax || ''));
   const [trainingTypeId, setTrainingTypeId] = useState(template.trainingNombre
     ? (trainingTypes.find((t) => t.nombre === template.trainingNombre)?.id ?? '')
     : '');
+  const [planIds, setPlanIds] = useState<string[]>(template.planIds ?? []);
+
+  const activePlans = plans.filter((p) => p.activo);
+
+  function togglePlan(id: string) {
+    setPlanIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+  }
 
   const mutation = useMutation({
-    mutationFn: () => api.patch(`/classes/templates/${template.id}`, {
+    // La lista agrupa la clase de todos sus días en una sola fila, así que el
+    // guardado (incluidos los permisos por plan) aplica a todas las plantillas del grupo.
+    mutationFn: () => Promise.all(group.ids.map((id) => api.patch(`/classes/templates/${id}`, {
       nombre: nombre.trim(),
       trainingTypeId: trainingTypeId || undefined,
       horaInicio: horaInicio.slice(0, 5),
       capacidadMax: capacidadMax ? Number(capacidadMax) : null,
-    }),
+      planIds,
+    }))),
     onSuccess: () => { toast.success('Clase actualizada.'); onSaved(); onClose(); },
     onError: () => toast.error('No se pudo guardar.'),
   });
@@ -412,7 +424,9 @@ function EditTemplateModal({ template, trainingTypes, onClose, onSaved }: {
           <div className="flex items-start justify-between">
             <div>
               <p className="font-semibold">Editar clase</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{DIAS_SHORT[template.diaSemana]}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {DIAS.filter((d) => group.dias.includes(d)).map((d) => DIAS_SHORT[d]).join(' · ')}
+              </p>
             </div>
             <button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X size={16} /></button>
           </div>
@@ -444,6 +458,27 @@ function EditTemplateModal({ template, trainingTypes, onClose, onSaved }: {
                   {t.nombre}
                 </button>
               ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs text-muted-foreground uppercase tracking-wider">Planes con acceso <span className="text-muted-foreground/50 normal-case">(vacío = todos)</span></label>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {activePlans.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => togglePlan(p.id)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${
+                    planIds.includes(p.id)
+                      ? 'bg-primary/20 border-primary text-primary'
+                      : 'border-border text-muted-foreground hover:border-primary/40'
+                  }`}
+                >
+                  {planIds.includes(p.id) && <Check size={10} />}
+                  {p.nombre}
+                </button>
+              ))}
+              {activePlans.length === 0 && <p className="text-xs text-muted-foreground">No hay planes activos.</p>}
             </div>
           </div>
 
@@ -525,7 +560,7 @@ function TemplateList({ templates, trainingTypes, onDelete, onEdit }: {
   templates: Template[];
   trainingTypes: TrainingType[];
   onDelete: (ids: string[], label: string) => void;
-  onEdit: (t: Template) => void;
+  onEdit: (g: TemplateGroup) => void;
 }) {
   if (!templates.length) return (
     <div className="text-center py-8 text-sm text-muted-foreground">
@@ -549,7 +584,7 @@ function TemplateList({ templates, trainingTypes, onDelete, onEdit }: {
           </div>
           <div className="flex gap-1 shrink-0">
             <button
-              onClick={() => onEdit(g.representative)}
+              onClick={() => onEdit(g)}
               className="size-7 rounded-lg text-blue-400/60 hover:text-blue-400 hover:bg-blue-500/10 flex items-center justify-center transition-colors"
             >
               <Pencil size={12} />
@@ -573,7 +608,7 @@ export function SchedulerAdmin() {
   const user = useAuth((s) => s.user);
   const [draft, setDraft] = useState<Draft>(null);
   const [showForm, setShowForm] = useState(false);
-  const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
+  const [editingGroup, setEditingGroup] = useState<TemplateGroup | null>(null);
 
   useUiAction('crear-clase', () => setShowForm(true));
 
@@ -648,7 +683,7 @@ export function SchedulerAdmin() {
             templates={templates}
             trainingTypes={trainingTypes}
             onDelete={handleDeleteTemplate}
-            onEdit={(t) => setEditingTemplate(t)}
+            onEdit={(g) => setEditingGroup(g)}
           />
         </div>
 
@@ -664,11 +699,12 @@ export function SchedulerAdmin() {
         </div>
       </div>
 
-      {editingTemplate && (
+      {editingGroup && (
         <EditTemplateModal
-          template={editingTemplate}
+          group={editingGroup}
           trainingTypes={trainingTypes}
-          onClose={() => setEditingTemplate(null)}
+          plans={plans}
+          onClose={() => setEditingGroup(null)}
           onSaved={() => { qc.invalidateQueries({ queryKey: ['class-templates'] }); refetch(); }}
         />
       )}
