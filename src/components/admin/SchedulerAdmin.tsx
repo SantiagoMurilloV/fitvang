@@ -533,12 +533,13 @@ interface TemplateGroup {
 function groupTemplates(templates: Template[]): TemplateGroup[] {
   const map = new Map<string, TemplateGroup>();
   for (const t of templates) {
-    // Agrupar por categoría (trainingNombre) — "Fitvang Kids · lunes", "Fitvang Kids · martes" → 1 entrada
-    const key = t.trainingNombre;
+    // Agrupar por clase (nombre + hora) — "Funcional 6AM · lunes", "Funcional 6AM · martes" → 1 entrada.
+    // Antes se agrupaba por categoría y clases distintas de la misma categoría desaparecían de la lista.
+    const key = `${t.nombre}·${t.horaInicio}`;
     if (!map.has(key)) {
       map.set(key, {
         key,
-        nombre: t.trainingNombre, // mostrar nombre de la categoría, no el de la plantilla
+        nombre: t.nombre,
         horaInicio: t.horaInicio,
         horaFin: t.horaFin,
         capacidadMax: t.capacidadMax,
@@ -553,7 +554,9 @@ function groupTemplates(templates: Template[]): TemplateGroup[] {
     g.dias.push(t.diaSemana);
     g.ids.push(t.id);
   }
-  return [...map.values()].sort((a, b) => a.nombre.localeCompare(b.nombre));
+  return [...map.values()].sort((a, b) =>
+    a.horaInicio.localeCompare(b.horaInicio) || a.nombre.localeCompare(b.nombre)
+  );
 }
 
 function TemplateList({ templates, trainingTypes, onDelete, onEdit }: {
