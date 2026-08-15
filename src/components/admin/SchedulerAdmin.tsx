@@ -47,8 +47,8 @@ const HOURS = Array.from({ length: 16 }, (_, i) => `${String(i + 5).padStart(2, 
 type Dia = typeof DIAS[number];
 
 /* ─── Preview grid cell ──────────────────────────────────────────────── */
-function PreviewCell({ nombre, color, horaInicio, horaFin, isNew }: {
-  nombre: string; color: string; horaInicio: string; horaFin: string; isNew?: boolean;
+function PreviewCell({ nombre, color, horaInicio, horaFin, isNew, copias }: {
+  nombre: string; color: string; horaInicio: string; horaFin: string; isNew?: boolean; copias?: number;
 }) {
   return (
     <div
@@ -56,7 +56,10 @@ function PreviewCell({ nombre, color, horaInicio, horaFin, isNew }: {
       style={{ borderLeftColor: color, borderLeftWidth: 3, backgroundColor: `${color}18`, borderColor: `${color}30` }}
     >
       <p className="text-[9px] font-semibold truncate" style={{ color }}>{nombre}</p>
-      <p className="text-[8px] text-muted-foreground">{horaInicio.slice(0,5)}</p>
+      <p className="text-[8px] text-muted-foreground">
+        {horaInicio.slice(0,5)}
+        {(copias ?? 1) > 1 && <span className="text-red-400 font-semibold"> · ×{copias} duplicada</span>}
+      </p>
     </div>
   );
 }
@@ -74,12 +77,23 @@ function LivePreview({ templates, draft }: {
     return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
   }, [draft]);
 
-  // Agrupar templates por día
+  // Agrupar templates por día, colapsando copias exactas (mismo nombre + hora)
+  // para que la vista previa siempre cuadre con la lista de clases agrupada.
   const byDay = useMemo(() => {
-    const map: Record<string, Template[]> = {};
+    const map: Record<string, (Template & { copias: number })[]> = {};
     for (const d of DIAS) map[d] = [];
+    const seen = new Map<string, Template & { copias: number }>();
     for (const t of templates) {
-      if (map[t.diaSemana]) map[t.diaSemana].push(t);
+      if (!map[t.diaSemana]) continue;
+      const key = `${t.nombre}|${t.diaSemana}|${t.horaInicio.slice(0, 5)}`;
+      const dup = seen.get(key);
+      if (dup) {
+        dup.copias += 1;
+        continue;
+      }
+      const cell = { ...t, copias: 1 };
+      seen.set(key, cell);
+      map[t.diaSemana].push(cell);
     }
     return map;
   }, [templates]);
@@ -125,7 +139,7 @@ function LivePreview({ templates, draft }: {
               return (
                 <div key={dia} className="space-y-0.5 min-h-[36px]">
                   {cells.map((t) => (
-                    <PreviewCell key={t.id} nombre={t.nombre} color={t.trainingColor || '#3DC4DB'} horaInicio={t.horaInicio} horaFin={t.horaFin} />
+                    <PreviewCell key={t.id} nombre={t.nombre} color={t.trainingColor || '#3DC4DB'} horaInicio={t.horaInicio} horaFin={t.horaFin} copias={t.copias} />
                   ))}
                   {showDraft && (
                     <PreviewCell nombre={draft.nombre} color={draft.color || '#3DC4DB'} horaInicio={draft.horaInicio} horaFin={draftFin} isNew />
@@ -200,7 +214,17 @@ function ClassForm({ trainingTypes, plans, templates, onSuccess, onDraftChange }
       });
     },
     onSuccess: (data: any) => {
-      toast.success(`Clase creada en ${form.dias.length} día${form.dias.length > 1 ? 's' : ''}. ${data.sesionesGeneradas} sesiones generadas.`);
+      const creados = data.ids?.length ?? 0;
+      const omitidos: string[] = data.omitidos ?? [];
+      if (creados === 0) {
+        // El backend omite los días donde la clase ya existe (mismo nombre + hora)
+        toast.info('Esa clase ya existe en los días seleccionados. No se creó ninguna copia.');
+        return;
+      }
+      toast.success(
+        `Clase creada en ${creados} día${creados > 1 ? 's' : ''}. ${data.sesionesGeneradas} sesiones generadas.` +
+        (omitidos.length > 0 ? ` Ya existía en: ${omitidos.map((d) => DIAS_SHORT[d] ?? d).join(', ')}.` : ''),
+      );
       setForm((f) => ({ nombre: '', trainingTypeId: f.trainingTypeId, dias: [], horaInicio: '06:00', duracionMin: 60, capacidadMax: '', planIds: [], repetir: 'siempre', generarDias: 60 }));
       onSuccess();
     },
@@ -414,7 +438,11 @@ function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
       planIds,
     }))),
     onSuccess: () => { toast.success('Clase actualizada.'); onSaved(); onClose(); },
-    onError: () => toast.error('No se pudo guardar.'),
+    onError: (err: any) => toast.error(
+      err?.data?.error === 'clase_duplicada'
+        ? 'Ya existe otra clase con ese nombre y hora en alguno de los días. No se duplicó.'
+        : 'No se pudo guardar.',
+    ),
   });
 
   return (

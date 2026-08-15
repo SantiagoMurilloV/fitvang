@@ -314,7 +314,11 @@ function EditSessionModal({ session, onClose }: { session: Session; onClose: () 
       qc.invalidateQueries({ queryKey: ['sessions-week'] });
       onClose();
     },
-    onError: () => toast.error('No se pudo actualizar la sesión.'),
+    onError: (err: any) => toast.error(
+      err?.data?.error === 'clase_duplicada'
+        ? 'Ya existe otra clase con ese nombre y hora ese día. No se duplicó.'
+        : 'No se pudo actualizar la sesión.',
+    ),
   });
 
   return (
