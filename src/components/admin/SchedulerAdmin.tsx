@@ -59,7 +59,7 @@ function PreviewCell({ nombre, color, horaInicio, horaFin, isNew, copias }: {
 }) {
   return (
     <div
-      className={`rounded-md p-1 text-left border transition-all ${isNew ? 'ring-2 ring-white/40 scale-105' : ''}`}
+      className={`rounded-md p-1 text-left border min-h-[34px] transition-all ${isNew ? 'ring-2 ring-white/40 scale-105' : ''}`}
       style={{ borderLeftColor: color, borderLeftWidth: 3, backgroundColor: `${color}18`, borderColor: `${color}30` }}
     >
       <p className="text-[9px] font-semibold truncate" style={{ color }}>{nombre}</p>
@@ -134,28 +134,49 @@ function LivePreview({ templates, draft }: {
           ))}
         </div>
 
-        {/* Filas por hora */}
-        {hours.map((hour) => (
-          <div key={hour} className="grid gap-0.5 mb-0.5 min-h-[40px]" style={{ gridTemplateColumns: '36px repeat(7, 1fr)' }}>
-            <div className="flex items-start justify-end pr-1 pt-0.5">
-              <span className="text-[9px] text-muted-foreground">{hour}</span>
-            </div>
-            {DIAS.map((dia) => {
-              const cells = byDay[dia].filter((t) => t.horaInicio.slice(0, 5) === hour);
-              const showDraft = draft && draft.dias.includes(dia) && draft.horaInicio.slice(0, 5) === hour && draft.nombre;
-              return (
-                <div key={dia} className="space-y-0.5 min-h-[36px]">
-                  {cells.map((t) => (
-                    <PreviewCell key={t.id} nombre={t.nombre} color={t.trainingColor || '#3DC4DB'} horaInicio={t.horaInicio} horaFin={t.horaFin} copias={t.copias} />
-                  ))}
-                  {showDraft && (
-                    <PreviewCell nombre={draft.nombre} color={draft.color || '#3DC4DB'} horaInicio={draft.horaInicio} horaFin={draftFin} isNew />
-                  )}
+        {/* Bloques por hora: una fila por clase, alineada a través de los días
+            para que la misma clase quede siempre a la misma altura (cuadrícula). */}
+        {hours.map((hour) => {
+          const nombres = new Set<string>();
+          for (const d of DIAS) {
+            for (const t of byDay[d]) {
+              if (t.horaInicio.slice(0, 5) === hour) nombres.add(t.nombre);
+            }
+          }
+          const filas = [...nombres].sort((a, b) => a.localeCompare(b));
+          const draftAqui = !!(draft && draft.nombre && draft.horaInicio.slice(0, 5) === hour);
+          return (
+            <div key={hour} className="border-t border-border/60 pt-0.5 pb-1">
+              {filas.map((nombre, i) => (
+                <div key={nombre} className="grid gap-0.5 mb-0.5" style={{ gridTemplateColumns: '36px repeat(7, 1fr)' }}>
+                  <div className="flex items-start justify-end pr-1 pt-0.5">
+                    {i === 0 && <span className="text-[9px] font-medium text-muted-foreground tabular-nums">{hour}</span>}
+                  </div>
+                  {DIAS.map((dia) => {
+                    const t = byDay[dia].find((x) => x.horaInicio.slice(0, 5) === hour && x.nombre === nombre);
+                    return t ? (
+                      <PreviewCell key={dia} nombre={t.nombre} color={t.trainingColor || '#3DC4DB'} horaInicio={t.horaInicio} horaFin={t.horaFin} copias={t.copias} />
+                    ) : (
+                      <div key={dia} className="rounded-md border border-border/25 bg-white/[0.015] min-h-[34px]" />
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-        ))}
+              ))}
+              {draftAqui && (
+                <div className="grid gap-0.5 mb-0.5" style={{ gridTemplateColumns: '36px repeat(7, 1fr)' }}>
+                  <div className="flex items-start justify-end pr-1 pt-0.5">
+                    {filas.length === 0 && <span className="text-[9px] font-medium text-muted-foreground tabular-nums">{hour}</span>}
+                  </div>
+                  {DIAS.map((dia) => draft!.dias.includes(dia) ? (
+                    <PreviewCell key={dia} nombre={draft!.nombre} color={draft!.color || '#3DC4DB'} horaInicio={draft!.horaInicio} horaFin={draftFin} isNew />
+                  ) : (
+                    <div key={dia} className="rounded-md border border-border/25 bg-white/[0.015] min-h-[34px]" />
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
