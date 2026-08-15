@@ -46,6 +46,13 @@ const HOURS = Array.from({ length: 16 }, (_, i) => `${String(i + 5).padStart(2, 
 
 type Dia = typeof DIAS[number];
 
+function minutesBetween(inicio: string, fin: string): number {
+  const [h1, m1] = inicio.split(':').map(Number);
+  const [h2, m2] = fin.split(':').map(Number);
+  const diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+  return diff > 0 ? diff : 60;
+}
+
 /* ─── Preview grid cell ──────────────────────────────────────────────── */
 function PreviewCell({ nombre, color, horaInicio, horaFin, isNew, copias }: {
   nombre: string; color: string; horaInicio: string; horaFin: string; isNew?: boolean; copias?: number;
@@ -415,6 +422,8 @@ function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
   const template = group.representative;
   const [nombre, setNombre] = useState(template.nombre);
   const [horaInicio, setHoraInicio] = useState(template.horaInicio.slice(0, 5));
+  const [duracionMin, setDuracionMin] = useState(minutesBetween(template.horaInicio.slice(0, 5), template.horaFin.slice(0, 5)));
+  const [dias, setDias] = useState<string[]>(group.dias);
   const [capacidadMax, setCapacidadMax] = useState(String(template.capacidadMax || ''));
   const [trainingTypeId, setTrainingTypeId] = useState(template.trainingNombre
     ? (trainingTypes.find((t) => t.nombre === template.trainingNombre)?.id ?? '')
@@ -427,21 +436,60 @@ function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
     setPlanIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
   }
 
+  function toggleDia(d: string) {
+    setDias((prev) => prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]);
+  }
+
   const mutation = useMutation({
     // La lista agrupa la clase de todos sus días en una sola fila, así que el
     // guardado (incluidos los permisos por plan) aplica a todas las plantillas del grupo.
-    mutationFn: () => Promise.all(group.ids.map((id) => api.patch(`/classes/templates/${id}`, {
-      nombre: nombre.trim(),
-      trainingTypeId: trainingTypeId || undefined,
-      horaInicio: horaInicio.slice(0, 5),
-      capacidadMax: capacidadMax ? Number(capacidadMax) : null,
-      planIds,
-    }))),
+    // Los días quitados se eliminan y los agregados se crean vía /programar
+    // (el guard anti-duplicados del backend omite los que ya existan).
+    mutationFn: async () => {
+      if (dias.length === 0) throw Object.assign(new Error('sin_dias'), { data: { error: 'sin_dias' } });
+      const horaFin = (() => {
+        const [h, m] = horaInicio.split(':').map(Number);
+        const total = h * 60 + m + Number(duracionMin);
+        return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+      })();
+      // group.dias y group.ids son paralelos: par (día, id de plantilla)
+      const porDia = group.dias.map((d, i) => ({ dia: d, id: group.ids[i] }));
+      const quitar = porDia.filter((p) => !dias.includes(p.dia));
+      const mantener = porDia.filter((p) => dias.includes(p.dia));
+      const agregar = dias.filter((d) => !group.dias.includes(d));
+
+      await Promise.all([
+        ...mantener.map((p) => api.patch(`/classes/templates/${p.id}`, {
+          nombre: nombre.trim(),
+          trainingTypeId: trainingTypeId || undefined,
+          horaInicio: horaInicio.slice(0, 5),
+          horaFin,
+          // el PATCH no acepta null en capacidad; vacío = no tocarla
+          capacidadMax: capacidadMax ? Number(capacidadMax) : undefined,
+          planIds,
+        })),
+        ...quitar.map((p) => api.delete(`/classes/templates/${p.id}`)),
+      ]);
+      if (agregar.length > 0) {
+        await api.post('/classes/programar', {
+          nombre: nombre.trim(),
+          trainingTypeId,
+          dias: agregar,
+          horaInicio: horaInicio.slice(0, 5),
+          duracionMin: Number(duracionMin),
+          capacidadMax: capacidadMax ? Number(capacidadMax) : null,
+          planIds,
+          generarDias: 60,
+        });
+      }
+    },
     onSuccess: () => { toast.success('Clase actualizada.'); onSaved(); onClose(); },
     onError: (err: any) => toast.error(
       err?.data?.error === 'clase_duplicada'
         ? 'Ya existe otra clase con ese nombre y hora en alguno de los días. No se duplicó.'
-        : 'No se pudo guardar.',
+        : err?.data?.error === 'sin_dias'
+          ? 'Selecciona al menos un día.'
+          : 'No se pudo guardar.',
     ),
   });
 
@@ -453,7 +501,7 @@ function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
             <div>
               <p className="font-semibold">Editar clase</p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {DIAS.filter((d) => group.dias.includes(d)).map((d) => DIAS_SHORT[d]).join(' · ')}
+                Aplica a todos los días seleccionados.
               </p>
             </div>
             <button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X size={16} /></button>
@@ -490,6 +538,25 @@ function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
           </div>
 
           <div>
+            <label className="text-xs text-muted-foreground uppercase tracking-wider">Días <span className="text-muted-foreground/50 normal-case">(quitar un día elimina la clase ese día)</span></label>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {DIAS.map((d) => (
+                <button
+                  key={d}
+                  onClick={() => toggleDia(d)}
+                  className={`px-2.5 py-1.5 rounded-full border text-xs font-medium transition-all ${
+                    dias.includes(d)
+                      ? 'bg-primary/20 border-primary text-primary'
+                      : 'border-border text-muted-foreground hover:border-primary/40'
+                  }`}
+                >
+                  {DIAS_SHORT[d]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
             <label className="text-xs text-muted-foreground uppercase tracking-wider">Planes con acceso <span className="text-muted-foreground/50 normal-case">(vacío = todos)</span></label>
             <div className="mt-1.5 flex flex-wrap gap-2">
               {activePlans.map((p) => (
@@ -510,14 +577,26 @@ function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="text-xs text-muted-foreground uppercase tracking-wider">Hora inicio</label>
               <input
                 type="time"
                 value={horaInicio}
                 onChange={(e) => setHoraInicio(e.target.value)}
-                className="mt-1 w-full h-10 px-3 rounded-xl bg-background border border-border focus:border-primary focus:outline-none text-sm"
+                className="mt-1 w-full h-10 px-2 rounded-xl bg-background border border-border focus:border-primary focus:outline-none text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground uppercase tracking-wider">Duración (min)</label>
+              <input
+                type="number"
+                value={duracionMin}
+                min={15}
+                max={480}
+                step={15}
+                onChange={(e) => setDuracionMin(Number(e.target.value))}
+                className="mt-1 w-full h-10 px-2 rounded-xl bg-background border border-border focus:border-primary focus:outline-none text-sm"
               />
             </div>
             <div>
@@ -529,7 +608,7 @@ function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
                 max={500}
                 onChange={(e) => setCapacidadMax(e.target.value)}
                 placeholder="Sin límite"
-                className="mt-1 w-full h-10 px-3 rounded-xl bg-background border border-border focus:border-primary focus:outline-none text-sm"
+                className="mt-1 w-full h-10 px-2 rounded-xl bg-background border border-border focus:border-primary focus:outline-none text-sm"
               />
             </div>
           </div>
