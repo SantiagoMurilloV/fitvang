@@ -121,14 +121,19 @@ function LivePreview({ templates, draft }: {
     );
   }
 
+  // minmax(0,1fr): sin esto, cada fila (grid independiente) ensancha sus
+  // columnas según el contenido y las columnas de los días no coinciden
+  // entre filas — el horario se veía "descuadrado".
+  const COLS = '36px repeat(7, minmax(0, 1fr))';
+
   return (
     <div className="overflow-x-auto">
-      <div className="min-w-[480px]">
+      <div className="min-w-[480px] rounded-xl border border-border/60 overflow-hidden">
         {/* Header días */}
-        <div className="grid gap-0.5 mb-1" style={{ gridTemplateColumns: '36px repeat(7, 1fr)' }}>
+        <div className="grid gap-0.5 bg-white/[0.03]" style={{ gridTemplateColumns: COLS }}>
           <div />
           {DIAS.map((d) => (
-            <div key={d} className={`text-center text-[10px] font-semibold py-1 rounded ${draft?.dias.includes(d) ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}>
+            <div key={d} className={`text-center text-[10px] font-semibold py-1.5 ${draft?.dias.includes(d) ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}>
               {DIAS_SHORT[d]}
             </div>
           ))}
@@ -146,9 +151,9 @@ function LivePreview({ templates, draft }: {
           const filas = [...nombres].sort((a, b) => a.localeCompare(b));
           const draftAqui = !!(draft && draft.nombre && draft.horaInicio.slice(0, 5) === hour);
           return (
-            <div key={hour} className="border-t border-border/60 pt-0.5 pb-1">
+            <div key={hour} className="border-t border-border/60 pt-1 pb-1 px-0.5">
               {filas.map((nombre, i) => (
-                <div key={nombre} className="grid gap-0.5 mb-0.5" style={{ gridTemplateColumns: '36px repeat(7, 1fr)' }}>
+                <div key={nombre} className="grid gap-0.5 mb-0.5" style={{ gridTemplateColumns: COLS }}>
                   <div className="flex items-start justify-end pr-1 pt-0.5">
                     {i === 0 && <span className="text-[9px] font-medium text-muted-foreground tabular-nums">{hour}</span>}
                   </div>
@@ -163,7 +168,7 @@ function LivePreview({ templates, draft }: {
                 </div>
               ))}
               {draftAqui && (
-                <div className="grid gap-0.5 mb-0.5" style={{ gridTemplateColumns: '36px repeat(7, 1fr)' }}>
+                <div className="grid gap-0.5 mb-0.5" style={{ gridTemplateColumns: COLS }}>
                   <div className="flex items-start justify-end pr-1 pt-0.5">
                     {filas.length === 0 && <span className="text-[9px] font-medium text-muted-foreground tabular-nums">{hour}</span>}
                   </div>
