@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
-import { Check, X, ChevronLeft, DollarSign, Search, ChevronRight, Camera, Trash2, Flame, Clock, Mail, Phone, LogOut, Shield } from 'lucide-react';
+import { Check, X, ChevronLeft, DollarSign, Search, ChevronRight, ChevronDown, Sunrise, Sunset, Camera, Trash2, Flame, Clock, Mail, Phone, LogOut, Shield } from 'lucide-react';
 import { format, addDays, startOfWeek } from 'date-fns';
 import { api, ApiError } from '@/lib/api';
 import { useAvatarUpload } from '@/lib/useAvatarUpload';
@@ -482,8 +482,22 @@ function UserFicha({ userId, onBack }: { userId: string; onBack: () => void }) {
 
 // ─── Tab: Hoy ─────────────────────────────────────────────────────────────────
 
+// Jornadas del día: las clases que empiezan antes del mediodía van en Mañana,
+// el resto en Tarde. Cada jornada es una sección desplegable.
+type Jornada = 'manana' | 'tarde';
+const JORNADAS: { key: Jornada; label: string; icon: typeof Sunrise }[] = [
+  { key: 'manana', label: 'Mañana', icon: Sunrise },
+  { key: 'tarde', label: 'Tarde', icon: Sunset },
+];
+const jornadaDe = (horaInicio: string): Jornada => (Number(horaInicio.slice(0, 2)) < 12 ? 'manana' : 'tarde');
+
 function TodayTab() {
   const [openSession, setOpenSession] = useState<SessionRow | null>(null);
+  // Arranca abierta la jornada que corresponde a la hora actual; la otra, plegada
+  const [abiertas, setAbiertas] = useState<Record<Jornada, boolean>>(() => {
+    const ahora: Jornada = new Date().getHours() < 12 ? 'manana' : 'tarde';
+    return { manana: ahora === 'manana', tarde: ahora === 'tarde' };
+  });
   const today = format(new Date(), 'yyyy-MM-dd');
   const sessions = useQuery({
     queryKey: ['coach-sessions', today],
@@ -503,20 +517,55 @@ function TodayTab() {
       {sessions.data?.sessions.length === 0 && (
         <p className="text-muted-foreground text-sm py-8 text-center">No hay clases hoy.</p>
       )}
-      {sessions.data?.sessions.map((s) => (
-        <button key={s.id} onClick={() => setOpenSession(s)} className="w-full text-left">
-          <Card className="flex items-center gap-3 hover:border-primary transition cursor-pointer">
-            <div className="w-1 self-stretch rounded-full shrink-0" style={{ background: s.trainingColor }} />
-            <div className="flex-1">
-              <p className="font-semibold">{s.nombre.split('·')[0].trim()}</p>
-              <p className="text-xs text-muted-foreground">{s.horaInicio.slice(0, 5)} – {s.horaFin.slice(0, 5)}</p>
-            </div>
-            <span className={`text-sm font-bold ${s.ocupados >= s.capacidadMax ? 'text-red-400' : 'text-primary'}`}>
-              {s.ocupados}/{s.capacidadMax}
-            </span>
-          </Card>
-        </button>
-      ))}
+      {JORNADAS.map((j) => {
+        const clases = (sessions.data?.sessions ?? [])
+          .filter((s) => jornadaDe(s.horaInicio) === j.key)
+          .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio) || a.nombre.localeCompare(b.nombre));
+        if (!clases.length) return null;
+        // Si solo hay clases en una jornada, se muestra abierta siempre
+        const unica = (sessions.data?.sessions ?? []).every((s) => jornadaDe(s.horaInicio) === j.key);
+        const abierta = unica || abiertas[j.key];
+        const reservas = clases.reduce((n, s) => n + s.ocupados, 0);
+        const desde = clases[0].horaInicio.slice(0, 5);
+        const hasta = clases.reduce((max, s) => (s.horaFin > max ? s.horaFin : max), clases[0].horaFin).slice(0, 5);
+        return (
+          <section key={j.key} className="rounded-2xl border border-border overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setAbiertas((a) => ({ ...a, [j.key]: !abierta }))}
+              aria-expanded={abierta}
+              className="w-full flex items-center gap-3 px-4 py-3 bg-card text-left hover:bg-white/5 transition-colors"
+            >
+              <j.icon className="size-5 text-primary shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold leading-tight">{j.label}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {clases.length} clase{clases.length === 1 ? '' : 's'} · {desde} – {hasta} · {reservas} reserva{reservas === 1 ? '' : 's'}
+                </p>
+              </div>
+              <ChevronDown className={`size-5 text-muted-foreground shrink-0 transition-transform ${abierta ? 'rotate-180' : ''}`} />
+            </button>
+            {abierta && (
+              <div className="p-3 space-y-3 border-t border-border">
+                {clases.map((s) => (
+                  <button key={s.id} onClick={() => setOpenSession(s)} className="w-full text-left">
+                    <Card className="flex items-center gap-3 hover:border-primary transition cursor-pointer">
+                      <div className="w-1 self-stretch rounded-full shrink-0" style={{ background: s.trainingColor }} />
+                      <div className="flex-1">
+                        <p className="font-semibold">{s.nombre.split('·')[0].trim()}</p>
+                        <p className="text-xs text-muted-foreground">{s.horaInicio.slice(0, 5)} – {s.horaFin.slice(0, 5)}</p>
+                      </div>
+                      <span className={`text-sm font-bold ${s.ocupados >= s.capacidadMax ? 'text-red-400' : 'text-primary'}`}>
+                        {s.ocupados}/{s.capacidadMax}
+                      </span>
+                    </Card>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
