@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence } from 'motion/react';
 import { Search, Wallet, ChevronRight, PartyPopper } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useUrlParam } from '@/lib/useUrlParam';
 import { cn, formatCop } from '@/lib/utils';
 import { Card } from '@/components/shared/Card';
 import { UserDetail } from './UserDetail';
@@ -57,7 +58,8 @@ function DeudorRow({ d, onSelect }: { d: Deudor; onSelect: () => void }) {
 
 export function DeudoresAdmin() {
   const [q, setQ] = useState('');
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  // El perfil abierto vive en la URL (?usuario=id): recargar lo mantiene abierto
+  const [selectedUserId, setSelectedUserId] = useUrlParam('usuario');
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-deudores'],

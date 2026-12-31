@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { format, parseISO, formatDistanceToNowStrict } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { CalendarCheck, Tag, Wallet, ExternalLink } from 'lucide-react';
-import { api } from '@/lib/api';
+import { CalendarCheck, Tag, Wallet, ExternalLink, Check, X } from 'lucide-react';
+import { api, ApiError } from '@/lib/api';
 import { formatCop } from '@/lib/utils';
 
 /* ─── Tipos (GET /users/:id/historial) ───────────────────────────────── */
@@ -124,9 +125,28 @@ function Vacio({ children }: { children: string }) {
 const PAGE = 15;
 
 /* ─── Pestañas ───────────────────────────────────────────────────────── */
-function TabAsistencias({ h }: { h: Historial }) {
+function TabAsistencias({ h, userId, canMark }: { h: Historial; userId: string; canMark: boolean }) {
+  const qc = useQueryClient();
   const [filtro, setFiltro] = useState<'todas' | Resultado>('todas');
   const [limite, setLimite] = useState(PAGE);
+  // Fila ya marcada que el super admin abrió para corregir
+  const [corrigiendo, setCorrigiendo] = useState<string | null>(null);
+
+  // Marcar (o corregir) la asistencia de una clase ya pasada. Solo super admin:
+  // el backend rechaza a los coaches fuera de su ventana de marcación.
+  const marcar = useMutation({
+    mutationFn: (v: { bookingId: string; presente: boolean }) => api.post('/attendance/mark', v),
+    onSuccess: (_d, v) => {
+      toast.success(v.presente ? 'Asistencia marcada' : 'Marcado como no asistió');
+      setCorrigiendo(null);
+      qc.invalidateQueries({ queryKey: ['user-historial', userId] });
+      qc.invalidateQueries({ queryKey: ['user-scoring', userId] });
+    },
+    onError: (e) => toast.error(
+      e instanceof ApiError && e.status === 403 ? 'Solo el super admin puede marcar asistencias desde el perfil.'
+        : 'No se pudo marcar la asistencia',
+    ),
+  });
   const r = h.resumen;
   const marcadas = r.totalAsistencias + r.totalFaltas;
   const pct = marcadas ? Math.round((r.totalAsistencias / marcadas) * 100) : null;
@@ -181,17 +201,61 @@ function TabAsistencias({ h }: { h: Historial }) {
             </button>
           ))}
         </div>
+        {canMark && r.sinMarcar > 0 && (
+          <p className="text-xs text-amber-400 mb-1.5">
+            {r.sinMarcar === 1 ? 'Hay 1 clase sin marcar.' : `Hay ${r.sinMarcar} clases sin marcar.`} Puedes marcarlas aquí.
+          </p>
+        )}
         <div className="rounded-xl border border-border divide-y divide-border overflow-hidden">
-          {lista.slice(0, limite).map((a) => (
-            <div key={a.id} className="flex items-center gap-2.5 px-3 py-2 bg-background">
-              <div className="w-1 self-stretch rounded-full shrink-0" style={{ backgroundColor: a.trainingColor || '#3DC4DB' }} />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{a.clase}</p>
-                <p className="text-xs text-muted-foreground first-letter:uppercase">{fDiaSemana(a.fecha)} · {fHora(a.horaInicio)}</p>
+          {lista.slice(0, limite).map((a) => {
+            const marcada = a.resultado === 'asistio' || a.resultado === 'falto';
+            const editable = canMark && (a.resultado === 'sin_marcar' || (marcada && corrigiendo === a.id));
+            const guardando = marcar.isPending && marcar.variables?.bookingId === a.id;
+            return (
+              <div key={a.id} className="px-3 py-2 bg-background">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-1 self-stretch rounded-full shrink-0" style={{ backgroundColor: a.trainingColor || '#3DC4DB' }} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">{a.clase}</p>
+                    <p className="text-xs text-muted-foreground first-letter:uppercase">{fDiaSemana(a.fecha)} · {fHora(a.horaInicio)}</p>
+                  </div>
+                  {canMark && marcada ? (
+                    <button
+                      type="button"
+                      title="Corregir asistencia"
+                      onClick={() => setCorrigiendo(corrigiendo === a.id ? null : a.id)}
+                      className={`${CHIP} ${RESULTADO[a.resultado].cls} hover:brightness-125 transition`}
+                    >
+                      {RESULTADO[a.resultado].label}
+                    </button>
+                  ) : (
+                    <span className={`${CHIP} ${RESULTADO[a.resultado].cls}`}>{RESULTADO[a.resultado].label}</span>
+                  )}
+                </div>
+                {editable && (
+                  <div className="flex items-center justify-end gap-1.5 mt-2">
+                    {marcada && <span className="text-[11px] text-muted-foreground mr-auto pl-3.5">Corregir:</span>}
+                    <button
+                      type="button"
+                      disabled={guardando || a.resultado === 'asistio'}
+                      onClick={() => marcar.mutate({ bookingId: a.id, presente: true })}
+                      className="h-8 px-3 rounded-lg border border-green-500/30 bg-green-500/10 text-green-400 text-xs font-semibold flex items-center gap-1 hover:bg-green-500/20 transition-colors disabled:opacity-40"
+                    >
+                      <Check size={13} /> Asistió
+                    </button>
+                    <button
+                      type="button"
+                      disabled={guardando || a.resultado === 'falto'}
+                      onClick={() => marcar.mutate({ bookingId: a.id, presente: false })}
+                      className="h-8 px-3 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 text-xs font-semibold flex items-center gap-1 hover:bg-red-500/20 transition-colors disabled:opacity-40"
+                    >
+                      <X size={13} /> No asistió
+                    </button>
+                  </div>
+                )}
               </div>
-              <span className={`${CHIP} ${RESULTADO[a.resultado].cls}`}>{RESULTADO[a.resultado].label}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
         {lista.length > limite && (
           <button onClick={() => setLimite((n) => n + PAGE * 2)} className="w-full mt-2 h-9 rounded-xl border border-border text-xs font-medium text-muted-foreground hover:text-foreground transition-colors">
@@ -317,7 +381,7 @@ function TabPagos({ h }: { h: Historial }) {
 /* ─── Sección de historial de la ficha ───────────────────────────────── */
 type Tab = 'asistencias' | 'planes' | 'pagos';
 
-export function UserHistory({ userId }: { userId: string }) {
+export function UserHistory({ userId, canMark = false }: { userId: string; canMark?: boolean }) {
   const [tab, setTab] = useState<Tab>('asistencias');
   const { data, isLoading, isError } = useQuery({
     queryKey: ['user-historial', userId],
@@ -372,7 +436,7 @@ export function UserHistory({ userId }: { userId: string }) {
             ))}
           </div>
 
-          {tab === 'asistencias' && <TabAsistencias h={data} />}
+          {tab === 'asistencias' && <TabAsistencias h={data} userId={userId} canMark={canMark} />}
           {tab === 'planes' && <TabPlanes h={data} />}
           {tab === 'pagos' && <TabPagos h={data} />}
         </>

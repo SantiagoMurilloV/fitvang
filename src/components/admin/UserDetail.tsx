@@ -853,7 +853,7 @@ export function UserDetail({ userId, onClose }: { userId: string; onClose: () =>
             )}
 
             {/* Historial: asistencias, planes tomados y pagos */}
-            {u.rol === 'user' && (u.esMenor || !u.esAcudiente) && <UserHistory userId={userId} />}
+            {u.rol === 'user' && (u.esMenor || !u.esAcudiente) && <UserHistory userId={userId} canMark={isSuperAdmin} />}
 
             {/* Menores a cargo — acudiente puro o cliente con menores vinculados */}
             {(u.esAcudiente || (menoresData?.menores.length ?? 0) > 0) && (

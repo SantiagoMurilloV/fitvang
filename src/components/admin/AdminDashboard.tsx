@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
-import { Users2, Activity, DollarSign, BookOpen, Trophy, Radio, X, Send, Search, Check, Bell, Trash2, History, Flame, ChevronLeft, Sprout, Medal, Zap, Crown, CalendarPlus, Wallet, type LucideIcon } from 'lucide-react';
+import { Users2, Activity, DollarSign, BookOpen, Trophy, Radio, X, Send, Search, Check, Bell, Trash2, History, Flame, ChevronLeft, Sprout, Medal, Zap, Crown, CalendarPlus, Wallet, type LucideIcon, UserX } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
+import { InactiveUsersModal, useInactivos } from './InactiveUsersModal';
 import { formatCop } from '@/lib/utils';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -645,6 +646,8 @@ export function AdminDashboard() {
   const today = format(now, 'yyyy-MM-dd');
   const [showProgress, setShowProgress] = useState(false);
   const [showSend, setShowSend] = useState(false);
+  const [showInactivos, setShowInactivos] = useState(false);
+  const inactivosQ = useInactivos();
 
   useEffect(() => {
     const t = setInterval(() => setNow(nowInColombia()), 60_000);
@@ -753,6 +756,19 @@ export function AdminDashboard() {
           </button>
         </div>
 
+        {/* Recordatorio: clientes que llevan 2 meses o más sin asistir */}
+        <button
+          onClick={() => setShowInactivos(true)}
+          className="w-full rounded-2xl bg-violet-500/10 border border-violet-500/20 p-4 flex items-center gap-3 text-left hover:bg-violet-500/15 transition-colors"
+        >
+          <UserX className="size-5 text-violet-400 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-violet-300 leading-tight">Usuarios inactivos</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">2 meses o más sin asistir. Escríbeles para que vuelvan.</p>
+          </div>
+          <span className="text-xl font-bold text-violet-300 tabular-nums shrink-0">{inactivosQ.data?.total ?? '—'}</span>
+        </button>
+
         {/* Clases en vivo */}
         {liveSessions.length > 0 && (
           <div className="space-y-3">
@@ -770,6 +786,7 @@ export function AdminDashboard() {
 
       {showProgress && <StudentsProgressModal onClose={() => setShowProgress(false)} />}
       {showSend && <SendNotificationModal onClose={() => setShowSend(false)} />}
+      {showInactivos && <InactiveUsersModal onClose={() => setShowInactivos(false)} />}
     </>
   );
 }

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence } from 'motion/react';
 import { Search, BookOpen, ChevronRight, RefreshCw } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useUrlParam } from '@/lib/useUrlParam';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/shared/Card';
 import { UserDetail } from './UserDetail';
@@ -80,7 +81,8 @@ function PlanRow({ row, onSelect }: { row: ActivePlanRow; onSelect: () => void }
 export function ActivePlansAdmin() {
   const [q, setQ] = useState('');
   const [planFilter, setPlanFilter] = useState<string>('todos');
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  // El perfil abierto vive en la URL (?usuario=id): recargar lo mantiene abierto
+  const [selectedUserId, setSelectedUserId] = useUrlParam('usuario');
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-active-plans'],

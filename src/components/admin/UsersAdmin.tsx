@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Search, Shield, Users2, Baby, UserCheck, HeartHandshake, ChevronRight, X, Bell, Layers, Zap, SlidersHorizontal, Save } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { api } from '@/lib/api';
+import { useUrlParam } from '@/lib/useUrlParam';
 import { useUiAction } from '@/lib/ui-actions';
 import { Card } from '@/components/shared/Card';
 import { UserDetail, CreateUserScreen } from './UserDetail';
@@ -374,7 +375,8 @@ export function UsersAdmin() {
   const [activeTab, setActiveTab] = useState<TabKey>('user');
   const [showCreate, setShowCreate] = useState(false);
   const [showPermisos, setShowPermisos] = useState(false);
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  // El perfil abierto vive en la URL (?usuario=id): recargar lo mantiene abierto
+  const [selectedUserId, setSelectedUserId] = useUrlParam('usuario');
 
   const users = useQuery({
     queryKey: ['admin-users', q],
