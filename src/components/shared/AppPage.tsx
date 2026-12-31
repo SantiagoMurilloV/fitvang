@@ -77,34 +77,31 @@ function isActive(href: string, exact?: boolean): boolean {
 function BottomNav({ variant, mounted }: { variant: 'app' | 'coach' | 'admin' | 'acudiente'; mounted: boolean }) {
   const tabs = VARIANT_TABS[variant];
   return (
+    // Barra flotante de vidrio (cápsula): mismos destinos, solo cambia el envoltorio.
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border flex items-stretch"
-      style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 8px)' }}
+      className="fixed left-0 right-0 z-40 px-3 pointer-events-none"
+      style={{ bottom: 'max(env(safe-area-inset-bottom), 10px)' }}
     >
-      {tabs.map((tab) => {
-        const active = mounted && isActive(tab.href, (tab as any).exact);
-        const Icon = tab.icon;
-        return (
-          <a
-            key={tab.href}
-            href={tab.href}
-            className={`flex flex-col items-center gap-0.5 py-2 px-3 min-w-[56px] flex-1 transition-colors ${
-              active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {active && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-primary" />
-            )}
-            <span className="relative flex flex-col items-center gap-0.5">
-              {active && (
-                <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-primary" />
-              )}
-              <Icon size={20} />
-              <span className="text-[10px] font-medium">{tab.label}</span>
-            </span>
-          </a>
-        );
-      })}
+      <div className="pointer-events-auto mx-auto max-w-xl glass border rounded-[26px] flex items-stretch p-1.5">
+        {tabs.map((tab) => {
+          const active = mounted && isActive(tab.href, (tab as any).exact);
+          const Icon = tab.icon;
+          return (
+            <a
+              key={tab.href}
+              href={tab.href}
+              className={`flex flex-col items-center justify-center gap-0.5 h-[52px] min-w-0 flex-1 rounded-[20px] transition-all duration-200 active:scale-95 ${
+                active
+                  ? 'bg-primary/15 text-primary shadow-[inset_0_0_0_1px_rgba(61,196,219,0.28)]'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Icon size={21} strokeWidth={active ? 2.4 : 1.9} />
+              <span className={`text-[10px] leading-none ${active ? 'font-bold' : 'font-medium'}`}>{tab.label}</span>
+            </a>
+          );
+        })}
+      </div>
     </nav>
   );
 }
@@ -117,12 +114,12 @@ async function handleLogout() {
     showCancelButton: true,
     confirmButtonText: 'Sí, salir',
     cancelButtonText: 'Cancelar',
-    background: '#0f0f11',
-    color: '#f8f8f8',
+    background: '#ffffff',
+    color: '#0B1B2B',
     confirmButtonColor: '#3DC4DB',
-    cancelButtonColor: '#2a2a2f',
+    cancelButtonColor: '#E6EDF3',
     customClass: {
-      popup: 'rounded-2xl border border-white/10',
+      popup: 'rounded-2xl border border-foreground/10',
       confirmButton: 'rounded-xl font-semibold',
       cancelButton: 'rounded-xl font-semibold',
     },
@@ -267,14 +264,14 @@ function Shell({ user, variant, children }: Props) {
   return (
     <div className="min-h-screen flex flex-col">
       <header
-        className="sticky top-0 z-30 flex items-center justify-between px-4 border-b border-border bg-background/90 backdrop-blur-md"
+        className="sticky top-0 z-30 flex items-center justify-between px-4 border-b glass"
         style={{ paddingTop: 'env(safe-area-inset-top)', minHeight: 'calc(56px + env(safe-area-inset-top))' }}
       >
 
         {/* Izquierda: logo (dashboard) | flecha+título (sección con back) | título solo */}
         {isDashboard ? (
           showSpaceSwitch && spaceSwitch ? (
-            <div className="flex items-center h-8 rounded-full bg-card border border-border p-0.5">
+            <div className="flex items-center h-8 rounded-full bg-white/70 border border-border p-0.5">
               {spaceSwitch.map((s) => (
                 <a
                   key={s.href}
@@ -288,17 +285,17 @@ function Shell({ user, variant, children }: Props) {
               ))}
             </div>
           ) : (
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground border border-border rounded px-1.5 py-0.5">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground bg-white/70 border border-border rounded-full px-2.5 py-1">
               {roleLabel[variant] ?? variant}
             </span>
           )
         ) : header.back ? (
-          <a href={header.back} className="flex items-center gap-1 text-base font-bold hover:text-primary transition-colors">
+          <a href={header.back} className="flex items-center gap-1 text-lg font-bold tracking-tight hover:text-primary transition-colors">
             <ChevronLeft size={20} className="text-muted-foreground" />
             {header.title}
           </a>
         ) : (
-          <h1 className="text-base font-bold">{header.title}</h1>
+          <h1 className="text-lg font-bold tracking-tight">{header.title}</h1>
         )}
 
         {/* Derecha: acción contextual + notificaciones + logout */}
@@ -316,7 +313,7 @@ function Shell({ user, variant, children }: Props) {
           <NotificationBell />
           <button
             onClick={handleLogout}
-            className="size-9 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-red-400 hover:border-red-400/50 transition-colors"
+            className="size-9 rounded-full bg-white/70 border border-border flex items-center justify-center text-muted-foreground hover:text-red-400 hover:border-red-400/50 transition-colors"
             title="Cerrar sesión"
           >
             <LogOut size={16} />

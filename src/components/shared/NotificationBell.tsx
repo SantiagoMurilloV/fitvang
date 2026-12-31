@@ -102,13 +102,13 @@ export function NotificationBell() {
       {open && createPortal(
         <div className="fixed inset-0 z-300" onClick={() => setOpen(false)}>
           <div
-            className="fixed flex flex-col w-[min(360px,calc(100vw-1rem))] max-h-[min(70vh,520px)] rounded-2xl bg-[#111] border border-white/10 shadow-2xl overflow-hidden"
+            className="fixed flex flex-col w-[min(360px,calc(100vw-1rem))] max-h-[min(70vh,520px)] rounded-2xl glass-panel border overflow-hidden"
             style={{ top: 'calc(env(safe-area-inset-top) + 60px)', right: '0.5rem' }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header fijo */}
-            <div className="flex-none flex items-center justify-between px-4 py-3 border-b border-white/10">
-              <h2 className="font-bold text-lg text-white">Notificaciones</h2>
+            <div className="flex-none flex items-center justify-between px-4 py-3 border-b border-foreground/10">
+              <h2 className="font-bold text-lg text-foreground">Notificaciones</h2>
               <div className="flex items-center gap-3">
                 {unread > 0 && (
                   <button
@@ -118,7 +118,7 @@ export function NotificationBell() {
                     Marcar todas
                   </button>
                 )}
-                <button onClick={() => setOpen(false)} className="p-1 text-white/60 hover:text-white transition">
+                <button onClick={() => setOpen(false)} className="p-1 text-foreground/60 hover:text-foreground transition">
                   <X className="size-5" />
                 </button>
               </div>
@@ -132,17 +132,17 @@ export function NotificationBell() {
                 </div>
               ) : notifs.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-10 px-6 text-center">
-                  <Bell className="size-10 text-white/20 mb-3" />
-                  <p className="text-sm font-medium text-white/50">Sin notificaciones aún</p>
-                  <p className="text-xs text-white/30 mt-1">Cuando haya actividad te avisamos aquí.</p>
+                  <Bell className="size-10 text-foreground/25 mb-3" />
+                  <p className="text-sm font-medium text-foreground/50">Sin notificaciones aún</p>
+                  <p className="text-xs text-foreground/45 mt-1">Cuando haya actividad te avisamos aquí.</p>
                 </div>
               ) : (
-                <ul className="divide-y divide-white/5">
+                <ul className="divide-y divide-foreground/5">
                   {notifs.map((n) => (
                     <li key={n.id} className={!n.leida ? 'bg-[#3DC4DB]/5' : ''}>
                       <a
                         href={n.deepLinkUrl ?? '#'}
-                        className="flex items-start gap-3 p-4 hover:bg-white/5 transition"
+                        className="flex items-start gap-3 p-4 hover:bg-foreground/5 transition"
                         onClick={() => setOpen(false)}
                       >
                         {(() => {
@@ -156,14 +156,14 @@ export function NotificationBell() {
                         })()}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2">
-                            <p className={`text-sm leading-tight ${!n.leida ? 'font-semibold text-white' : 'font-medium text-white/60'}`}>
+                            <p className={`text-sm leading-tight ${!n.leida ? 'font-semibold text-foreground' : 'font-medium text-foreground/60'}`}>
                               {n.titulo}
                             </p>
-                            <span className="text-[10px] text-white/40 whitespace-nowrap flex-none">
+                            <span className="text-[10px] text-foreground/50 whitespace-nowrap flex-none">
                               {relativeTime(n.createdAt)}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-white/50 line-clamp-2">{n.mensaje}</p>
+                          <p className="mt-1 text-xs text-foreground/60 line-clamp-2">{n.mensaje}</p>
                         </div>
                         {!n.leida && (
                           <span className="flex-none mt-1.5 size-2 rounded-full bg-[#3DC4DB]" />

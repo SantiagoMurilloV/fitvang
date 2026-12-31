@@ -23,11 +23,11 @@ function WelcomeScreen({ nombre }: { nombre: string }) {
         className="text-center"
       >
         <div className="relative inline-block mb-6">
-          <div className="absolute inset-0 rounded-full bg-primary/30 blur-3xl scale-150 pointer-events-none" />
+          <div className="absolute inset-0 rounded-full bg-primary/40 blur-3xl scale-150 pointer-events-none" />
           <img
-            src="/icons/logo.png"
+            src="/icons/icon-512.png"
             alt="Fitvang"
-            className="relative h-20 w-auto object-contain mx-auto drop-shadow-[0_0_24px_rgba(61,196,219,0.6)]"
+            className="relative size-20 rounded-[22%] object-cover mx-auto shadow-[0_16px_40px_-10px_rgba(61,196,219,0.7)]"
           />
         </div>
         <p className="text-2xl font-bold">¡Bienvenido, {nombre}!</p>
@@ -35,7 +35,7 @@ function WelcomeScreen({ nombre }: { nombre: string }) {
       </motion.div>
 
       {/* Progress bar */}
-      <div className="w-48 h-1 bg-white/10 rounded-full overflow-hidden">
+      <div className="w-48 h-1 bg-foreground/10 rounded-full overflow-hidden">
         <motion.div
           className="h-full rounded-full"
           style={{ background: 'linear-gradient(90deg,#3DC4DB,#4DD4E8)' }}
@@ -109,19 +109,22 @@ export default function LoginForm({ next }: { next?: string }) {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="relative w-full max-w-sm mx-auto rounded-2xl bg-black/40 backdrop-blur-2xl border border-white/[0.05] p-8 shadow-[0_24px_64px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.04)]"
+        className="relative w-full max-w-sm mx-auto rounded-[28px] glass border p-8"
       >
         {/* Logo + tagline */}
         <div className="text-center mb-8">
           <div className="relative inline-block">
-            <div className="absolute inset-0 rounded-full bg-primary/20 blur-2xl scale-110 pointer-events-none" />
+            <div className="absolute inset-0 rounded-full bg-primary/40 blur-2xl scale-125 pointer-events-none" />
             <img
-              src="/icons/logo.png"
+              src="/icons/icon-512.png"
               alt="Fitvang"
-              className="relative h-24 w-auto object-contain mx-auto drop-shadow-[0_0_32px_rgba(61,196,219,0.55)]"
+              className="relative size-24 rounded-[22%] object-cover mx-auto shadow-[0_18px_44px_-12px_rgba(61,196,219,0.75)]"
             />
           </div>
-          <p className="mt-4 text-[11px] uppercase tracking-widest text-muted-foreground">
+          <p className="mt-5 text-2xl font-extrabold tracking-[0.28em] pl-[0.28em] leading-none">
+            FIT<span className="text-primary">VANG</span>
+          </p>
+          <p className="mt-2 text-[11px] uppercase tracking-widest text-muted-foreground">
             Centro de Entrenamiento
           </p>
         </div>
@@ -135,7 +138,7 @@ export default function LoginForm({ next }: { next?: string }) {
               exit={{ opacity: 0, y: -8, height: 0 }}
               className="mb-4 overflow-hidden"
             >
-              <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/25 text-sm text-red-300 leading-snug">
+              <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/25 text-sm text-red-400 leading-snug">
                 {error}
               </div>
             </motion.div>
@@ -155,7 +158,7 @@ export default function LoginForm({ next }: { next?: string }) {
               value={email}
               onChange={(e) => { setEmail(e.target.value); setError(''); }}
               autoComplete="username"
-              className="w-full h-12 px-4 rounded-xl bg-card border border-border focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition text-sm"
+              className="w-full h-12 px-4 rounded-xl bg-white/80 border border-border focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none transition text-sm"
               placeholder="3001234567"
             />
           </div>
@@ -170,7 +173,7 @@ export default function LoginForm({ next }: { next?: string }) {
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError(''); }}
                 autoComplete="current-password"
-                className="w-full h-12 px-4 pr-11 rounded-xl bg-card border border-border focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition text-sm"
+                className="w-full h-12 px-4 pr-11 rounded-xl bg-white/80 border border-border focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none transition text-sm"
                 placeholder="••••••••"
               />
               <button
@@ -200,10 +203,10 @@ export default function LoginForm({ next }: { next?: string }) {
         <p className="mt-8 text-center text-xs text-muted-foreground">
           Tu club. Tu progreso. Tu energía.
         </p>
-        <p className="mt-2 text-center text-[11px] text-muted-foreground/50">
+        <p className="mt-2 text-center text-[11px] text-muted-foreground/80">
           ¿Olvidaste tu contraseña? Habla con tu entrenador o el admin.
         </p>
-        <p className="mt-4 text-center text-[10px] text-muted-foreground/40">
+        <p className="mt-4 text-center text-[10px] text-muted-foreground/70">
           Fitvang · <a href="https://fitvang.com" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">fitvang.com</a>
         </p>
       </motion.div>

@@ -30,7 +30,7 @@ function DeudorRow({ d, onSelect }: { d: Deudor; onSelect: () => void }) {
   return (
     <Card>
       <button onClick={onSelect} className="flex items-center gap-3 w-full text-left">
-        <div className="size-10 rounded-full bg-white/10 grid place-items-center text-sm font-bold shrink-0 overflow-hidden">
+        <div className="size-10 rounded-full bg-foreground/10 grid place-items-center text-sm font-bold shrink-0 overflow-hidden">
           {d.avatarUrl
             ? <img src={d.avatarUrl} alt={d.nombre} className="size-full object-cover" />
             : initials}

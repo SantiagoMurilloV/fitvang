@@ -19,7 +19,7 @@ function ReservaSheet({ session, onClose }: { session: Session; onClose: () => v
   const activos = attendees.filter((a) => a.estado !== 'no_asistio');
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-scrim flex items-end md:items-center justify-center" onClick={onClose}>
       <motion.div
         initial={{ y: 50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -37,7 +37,7 @@ function ReservaSheet({ session, onClose }: { session: Session; onClose: () => v
               {' · '}{session.horaInicio.slice(0, 5)} – {session.horaFin.slice(0, 5)}
             </p>
           </div>
-          <button onClick={onClose} className="size-9 rounded-full bg-white/5 text-muted-foreground grid place-items-center hover:text-foreground transition-colors shrink-0">
+          <button onClick={onClose} className="size-9 rounded-full bg-foreground/5 text-muted-foreground grid place-items-center hover:text-foreground transition-colors shrink-0">
             <X size={18} />
           </button>
         </div>
@@ -48,13 +48,13 @@ function ReservaSheet({ session, onClose }: { session: Session; onClose: () => v
             <Users2 size={13} /> Reservados ({activos.length}/{session.capacidadMax})
           </p>
           {isLoading ? (
-            <div className="h-10 rounded-xl bg-white/5 animate-pulse" />
+            <div className="h-10 rounded-xl bg-foreground/5 animate-pulse" />
           ) : activos.length === 0 ? (
             <p className="text-sm text-muted-foreground py-2">Nadie ha reservado aún.</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {activos.map((a) => (
-                <span key={a.bookingId} className="text-xs px-2.5 py-1 rounded-full bg-white/5 border border-border">
+                <span key={a.bookingId} className="text-xs px-2.5 py-1 rounded-full bg-foreground/5 border border-border">
                   {a.nombre}
                 </span>
               ))}

@@ -83,10 +83,10 @@ function HeatmapGrid({ heatmap }: { heatmap: Record<string, number> }) {
   const maxCount = Math.max(1, ...Object.values(heatmap));
 
   const colorFor = (count: number) => {
-    if (count === 0) return 'rgba(255,255,255,0.06)';
+    if (count === 0) return 'rgba(11,27,43,0.06)';
     const intensity = count / maxCount;
-    if (intensity < 0.33) return '#1a6b7a';
-    if (intensity < 0.66) return '#2899af';
+    if (intensity < 0.33) return '#BDEAF2';
+    if (intensity < 0.66) return '#7BD6E6';
     return '#3DC4DB';
   };
 
@@ -180,7 +180,7 @@ export function ScoringView() {
         <p className="text-xs uppercase tracking-wider text-muted-foreground">Asistencia este mes</p>
         <div className="relative w-40 h-40 mx-auto mt-4">
           <svg viewBox="0 0 100 100" className="-rotate-90">
-            <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,0.08)" strokeWidth="8" fill="none" />
+            <circle cx="50" cy="50" r="44" stroke="rgba(11,27,43,0.08)" strokeWidth="8" fill="none" />
             <motion.circle
               cx="50" cy="50" r="44" stroke="#3DC4DB" strokeWidth="8" strokeLinecap="round" fill="none"
               strokeDasharray={`${2 * Math.PI * 44}`}
@@ -218,7 +218,7 @@ export function ScoringView() {
           <motion.p
             key={data?.rachaActual}
             initial={{ scale: 1.4, color: '#3DC4DB' }}
-            animate={{ scale: 1, color: '#FFFFFF' }}
+            animate={{ scale: 1, color: '#0B1B2B' }}
             transition={{ duration: 0.4 }}
             className="text-3xl font-bold flex items-center justify-center gap-1.5"
           >

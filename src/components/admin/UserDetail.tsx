@@ -241,7 +241,7 @@ function TerminosRow({ userId, aceptadosAt, docUrl }: { userId: string; aceptado
                 type="button"
                 onClick={() => regenerar.mutate()}
                 disabled={regenerar.isPending}
-                className="inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-card border border-border text-xs font-semibold hover:bg-white/5 active:scale-[0.98] transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-card border border-border text-xs font-semibold hover:bg-foreground/5 active:scale-[0.98] transition disabled:opacity-50"
               >
                 {regenerar.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <FileText className="size-3.5" />}
                 Archivar copia
@@ -429,7 +429,7 @@ function AssignPlanPanel({ userId, onAssigned }: { userId: string; onAssigned: (
                     key={p.id}
                     onClick={() => { setSelectedId(p.id); setPrecio(String(precioPara(p, fechaInicio))); }}
                     className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
-                      selectedId === p.id ? 'border-primary bg-primary/10' : 'border-border bg-white/3 hover:bg-white/5'
+                      selectedId === p.id ? 'border-primary bg-primary/10' : 'border-border bg-foreground/3 hover:bg-foreground/5'
                     }`}
                   >
                     <div className="size-2.5 rounded-full shrink-0" style={{ backgroundColor: p.trainingColor || '#3DC4DB' }} />
@@ -529,10 +529,10 @@ function PlanRow({ plan, onChanged }: { plan: PlanActivo; onChanged: () => void 
       showCancelButton: true,
       confirmButtonText: 'Sí, desactivar',
       cancelButtonText: 'No',
-      background: '#0f0f11',
-      color: '#f8f8f8',
+      background: '#ffffff',
+      color: '#0B1B2B',
       confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#2a2a2f',
+      cancelButtonColor: '#E6EDF3',
       reverseButtons: true,
     });
     if (r.isConfirmed) del.mutate();
@@ -662,9 +662,9 @@ export function UserDetail({ userId, onClose }: { userId: string; onClose: () =>
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11', color: '#f8f8f8',
-      confirmButtonColor: '#ef4444', cancelButtonColor: '#2a2a2f',
-      customClass: { popup: 'rounded-2xl border border-white/10', confirmButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold' },
+      background: '#ffffff', color: '#0B1B2B',
+      confirmButtonColor: '#ef4444', cancelButtonColor: '#E6EDF3',
+      customClass: { popup: 'rounded-2xl border border-foreground/10', confirmButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold' },
       reverseButtons: true,
     });
     if (!result.isConfirmed) return;
@@ -715,7 +715,7 @@ export function UserDetail({ userId, onClose }: { userId: string; onClose: () =>
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-colors ${
                 u.activo
                   ? 'border-green-500/40 text-green-400 bg-green-500/10'
-                  : 'border-border text-muted-foreground bg-white/5'
+                  : 'border-border text-muted-foreground bg-foreground/5'
               }`}
             >
               {u.activo ? <ToggleRight size={13} /> : <ToggleLeft size={13} />}
@@ -864,7 +864,7 @@ export function UserDetail({ userId, onClose }: { userId: string; onClose: () =>
                     const ini = m.nombre.split(' ').map((w: string) => w[0]).slice(0, 2).join('');
                     return (
                       <div key={m.menorId} className="flex items-center gap-3">
-                        <div className="size-8 rounded-full bg-white/10 grid place-items-center text-xs font-bold shrink-0 overflow-hidden">
+                        <div className="size-8 rounded-full bg-foreground/10 grid place-items-center text-xs font-bold shrink-0 overflow-hidden">
                           {m.avatarUrl ? <img src={m.avatarUrl} className="size-full object-cover" /> : ini}
                         </div>
                         <div>
@@ -972,8 +972,8 @@ function RolesPanel({
       showCancelButton: true,
       confirmButtonText: 'Sí, cambiar',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11', color: '#f8f8f8',
-      confirmButtonColor: '#3DC4DB', cancelButtonColor: '#2a2a2f',
+      background: '#ffffff', color: '#0B1B2B',
+      confirmButtonColor: '#3DC4DB', cancelButtonColor: '#E6EDF3',
       reverseButtons: true,
     });
     return res.isConfirmed;
@@ -1112,8 +1112,8 @@ function ConvertMenorPanel({ userId, nombre, onChanged }: { userId: string; nomb
       showCancelButton: true,
       confirmButtonText: 'Sí, convertir',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11', color: '#f8f8f8',
-      confirmButtonColor: '#3DC4DB', cancelButtonColor: '#2a2a2f',
+      background: '#ffffff', color: '#0B1B2B',
+      confirmButtonColor: '#3DC4DB', cancelButtonColor: '#E6EDF3',
       reverseButtons: true,
     });
     if (res.isConfirmed) convert.mutate();
@@ -1372,7 +1372,7 @@ export function CreateUserScreen({ onClose, onSuccess }: { onClose: () => void; 
                               key={u.id}
                               type="button"
                               onClick={() => setAcudienteSel({ id: u.id, nombre: u.nombre, documento: u.documento, avatarUrl: u.avatarUrl })}
-                              className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/5 transition-colors text-left"
+                              className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-foreground/5 transition-colors text-left"
                             >
                               <div className="size-8 rounded-full bg-primary/20 grid place-items-center text-xs font-bold text-primary shrink-0 overflow-hidden">
                                 {u.avatarUrl

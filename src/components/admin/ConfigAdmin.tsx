@@ -70,13 +70,13 @@ function CuentasPago() {
       </p>
 
       {isLoading ? (
-        <div className="h-12 rounded-xl bg-white/5 animate-pulse" />
+        <div className="h-12 rounded-xl bg-foreground/5 animate-pulse" />
       ) : cuentas.length === 0 ? (
         <p className="text-xs text-muted-foreground italic">Aún no hay cuentas configuradas.</p>
       ) : (
         <div className="space-y-2">
           {cuentas.map((cta, i) => (
-            <div key={i} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-border px-3 py-2.5">
+            <div key={i} className="flex items-center justify-between gap-3 rounded-xl bg-foreground/5 border border-border px-3 py-2.5">
               <div className="min-w-0">
                 <p className="text-sm font-semibold">{cta.banco}</p>
                 <p className="text-xs text-muted-foreground">
@@ -150,13 +150,13 @@ function DangerZone() {
       confirmButtonText: 'Todo lo futuro',
       denyButtonText: 'Un mes específico',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11',
-      color: '#f8f8f8',
+      background: '#ffffff',
+      color: '#0B1B2B',
       confirmButtonColor: '#ef4444',
       denyButtonColor: '#f59e0b',
-      cancelButtonColor: '#2a2a2f',
+      cancelButtonColor: '#E6EDF3',
       customClass: {
-        popup: 'rounded-2xl border border-white/10',
+        popup: 'rounded-2xl border border-foreground/10',
         confirmButton: 'rounded-xl font-semibold',
         denyButton: 'rounded-xl font-semibold',
         cancelButton: 'rounded-xl font-semibold',
@@ -183,12 +183,12 @@ function DangerZone() {
         showCancelButton: true,
         confirmButtonText: 'Continuar',
         cancelButtonText: 'Cancelar',
-        background: '#0f0f11',
-        color: '#f8f8f8',
+        background: '#ffffff',
+        color: '#0B1B2B',
         confirmButtonColor: '#ef4444',
-        cancelButtonColor: '#2a2a2f',
+        cancelButtonColor: '#E6EDF3',
         customClass: {
-          popup: 'rounded-2xl border border-white/10',
+          popup: 'rounded-2xl border border-foreground/10',
           confirmButton: 'rounded-xl font-semibold',
           cancelButton: 'rounded-xl font-semibold',
           input: 'rounded-xl bg-background border border-border text-foreground px-3 py-2 text-sm',
@@ -211,10 +211,10 @@ function DangerZone() {
       showCancelButton: true,
       confirmButtonText: 'Sí, limpiar',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11',
-      color: '#f8f8f8',
+      background: '#ffffff',
+      color: '#0B1B2B',
       confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#2a2a2f',
+      cancelButtonColor: '#E6EDF3',
       customClass: {
         popup: 'rounded-2xl border border-red-500/30',
         confirmButton: 'rounded-xl font-semibold',

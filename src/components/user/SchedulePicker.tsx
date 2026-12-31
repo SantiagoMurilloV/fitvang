@@ -220,10 +220,10 @@ export function SchedulePicker({ acudiente = false }: { acudiente?: boolean }) {
       showCancelButton: true,
       confirmButtonText: 'Sí, cancelar',
       cancelButtonText: 'No',
-      background: '#0f0f11',
-      color: '#f8f8f8',
+      background: '#ffffff',
+      color: '#0B1B2B',
       confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#2a2a2f',
+      cancelButtonColor: '#E6EDF3',
       reverseButtons: true,
     });
     if (res.isConfirmed) cancelBooking.mutate(b.bookingId);
@@ -338,7 +338,7 @@ export function SchedulePicker({ acudiente = false }: { acudiente?: boolean }) {
               : 'bg-card border border-border text-muted-foreground hover:border-primary hover:text-foreground',
           )}
         >
-          <span className="size-5 rounded-full bg-black/20 grid place-items-center text-[9px] font-bold overflow-hidden">
+          <span className="size-5 rounded-full bg-foreground/10 grid place-items-center text-[9px] font-bold overflow-hidden">
             {m.avatarUrl
               ? <img src={m.avatarUrl} alt={m.nombre} className="size-full object-cover" />
               : m.nombre.split(' ').map((s) => s[0]).slice(0, 2).join('')}
@@ -691,11 +691,11 @@ function DetailSheet({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+          <div className="absolute inset-0 bg-scrim" onClick={onClose} />
 
           <motion.div
             key="sheet-card"
-            className="relative z-10 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-border bg-[#111] shadow-2xl overflow-hidden"
+            className="relative z-10 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-border glass-panel shadow-2xl overflow-hidden"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
@@ -706,7 +706,7 @@ function DetailSheet({
 
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 size-8 rounded-full bg-white/5 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+              className="absolute top-3 right-3 size-8 rounded-full bg-foreground/5 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
             >
               <X className="size-4" />
             </button>
@@ -731,7 +731,7 @@ function DetailSheet({
 
               {/* Barra de capacidad */}
               <div className="space-y-1.5">
-                <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div className="h-1.5 rounded-full bg-foreground/10 overflow-hidden">
                   <div
                     className={cn(
                       'h-full rounded-full transition-all',
@@ -752,12 +752,12 @@ function DetailSheet({
                   Ya reservada
                 </div>
               ) : cerrada ? (
-                <div className="flex items-center justify-center w-full h-12 rounded-full bg-white/5 text-muted-foreground border border-border font-semibold">
+                <div className="flex items-center justify-center w-full h-12 rounded-full bg-foreground/5 text-muted-foreground border border-border font-semibold">
                   {started ? 'Clase finalizada' : 'Reservas cerradas'}
                 </div>
               ) : rescheduling ? (
                 full ? (
-                  <div className="flex items-center justify-center w-full h-12 rounded-full bg-white/5 text-muted-foreground border border-border font-semibold">
+                  <div className="flex items-center justify-center w-full h-12 rounded-full bg-foreground/5 text-muted-foreground border border-border font-semibold">
                     Clase llena
                   </div>
                 ) : (

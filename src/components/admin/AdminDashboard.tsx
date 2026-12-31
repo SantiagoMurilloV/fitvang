@@ -79,7 +79,7 @@ function LiveClassCard({ session }: { session: Session }) {
         </div>
         <p className="text-xs text-muted-foreground mt-0.5">{session.horaInicio} – {session.horaFin}</p>
         <div className="mt-2 flex items-center gap-2">
-          <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div className="flex-1 h-1.5 bg-foreground/10 rounded-full overflow-hidden">
             <div
               className="h-full rounded-full bg-primary transition-all"
               style={{ width: `${pct}%` }}
@@ -409,7 +409,7 @@ function SendNotificationModal({ onClose }: { onClose: () => void }) {
     !send.isPending;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-scrim flex items-end md:items-center justify-center p-4" onClick={onClose}>
       <div
         className="w-full max-w-lg bg-card border border-border rounded-2xl flex flex-col max-h-[88vh]"
         onClick={(e) => e.stopPropagation()}
@@ -539,7 +539,7 @@ function SendNotificationModal({ onClose }: { onClose: () => void }) {
                   <button
                     key={a.key}
                     onClick={() => toggleAudience(a.key)}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-background border border-border hover:bg-white/5 transition-colors text-left"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-background border border-border hover:bg-foreground/5 transition-colors text-left"
                   >
                     <span
                       className={`size-5 rounded-md border grid place-items-center shrink-0 transition-colors ${
@@ -594,13 +594,13 @@ function SendNotificationModal({ onClose }: { onClose: () => void }) {
                       <button
                         key={u.id}
                         onClick={() => toggle(u.id)}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/5 transition-colors text-left"
+                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-foreground/5 transition-colors text-left"
                       >
                         <div className="size-8 rounded-full bg-primary/20 grid place-items-center text-xs font-bold text-primary shrink-0 overflow-hidden">
                           {u.avatarUrl ? <img src={u.avatarUrl} alt={u.nombre} className="size-full object-cover" /> : initials}
                         </div>
                         <span className="flex-1 min-w-0 text-sm truncate">{u.nombre}</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/5 border border-border text-muted-foreground shrink-0">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-foreground/5 border border-border text-muted-foreground shrink-0">
                           {TYPE_LABEL[userType(u)]}
                         </span>
                         <span

@@ -10,7 +10,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-accent active:scale-[0.98]',
-  ghost: 'bg-transparent text-foreground hover:bg-white/5',
+  ghost: 'bg-transparent text-foreground hover:bg-foreground/5',
   outline: 'border border-border text-foreground hover:border-primary',
   danger: 'bg-destructive text-white hover:bg-destructive/90',
 };

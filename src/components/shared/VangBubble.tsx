@@ -182,8 +182,8 @@ export function VangBubble() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Abrir Vang"
-        className="fixed right-4 z-60 size-14 rounded-full bg-[#0D0D0D] border border-primary/50 grid place-items-center shadow-lg shadow-primary/25 hover:border-primary transition-colors"
-        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 76px)' }}
+        className="fixed right-4 z-60 size-14 rounded-full glass border border-primary/40 grid place-items-center hover:border-primary transition-colors"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)' }}
       >
         <span className="absolute inset-0 rounded-full bg-primary/10 animate-pulse" />
         <Brain className="size-7 text-primary relative" />
@@ -197,11 +197,11 @@ export function VangBubble() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-            className="fixed right-3 z-61 flex flex-col rounded-2xl border border-primary/30 bg-[#0d0d0d] shadow-2xl shadow-black/50 overflow-hidden w-[min(390px,calc(100vw-1.5rem))] h-[min(72vh,580px)]"
-            style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 76px)' }}
+            className="fixed right-3 z-61 flex flex-col rounded-3xl border glass-panel overflow-hidden w-[min(390px,calc(100vw-1.5rem))] h-[min(72vh,580px)]"
+            style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)' }}
           >
             {/* Header */}
-            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-white/10 bg-linear-to-r from-primary/10 to-transparent">
+            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-foreground/10 bg-linear-to-r from-primary/10 to-transparent">
               <span className="size-9 rounded-xl bg-primary/15 border border-primary/40 grid place-items-center">
                 <Brain className="size-5 text-primary" />
               </span>
@@ -212,11 +212,11 @@ export function VangBubble() {
               <button
                 onClick={() => setMessages([{ role: 'assistant', content: greeting }])}
                 title="Limpiar conversación"
-                className="size-8 rounded-full bg-white/5 grid place-items-center text-muted-foreground hover:text-foreground transition-colors"
+                className="size-8 rounded-full bg-foreground/5 grid place-items-center text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Trash2 className="size-4" />
               </button>
-              <button onClick={() => setOpen(false)} className="size-8 rounded-full bg-white/5 grid place-items-center text-muted-foreground hover:text-foreground transition-colors">
+              <button onClick={() => setOpen(false)} className="size-8 rounded-full bg-foreground/5 grid place-items-center text-muted-foreground hover:text-foreground transition-colors">
                 <X className="size-4" />
               </button>
             </div>
@@ -268,7 +268,7 @@ export function VangBubble() {
             </div>
 
             {/* Input */}
-            <div className="flex items-end gap-2 p-3 border-t border-white/10 bg-[#0D0D0D]">
+            <div className="flex items-end gap-2 p-3 border-t border-foreground/10 bg-white/50">
               <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

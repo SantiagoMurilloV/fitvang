@@ -121,7 +121,7 @@ export function AddBookingSection({ session, attendeeIds, onAdded }: { session: 
                   key={u.id}
                   onClick={() => add.mutate(u.id)}
                   disabled={add.isPending}
-                  className="w-full flex items-center gap-3 px-3 py-2 hover:bg-white/5 transition-colors text-left disabled:opacity-50"
+                  className="w-full flex items-center gap-3 px-3 py-2 hover:bg-foreground/5 transition-colors text-left disabled:opacity-50"
                 >
                   <div className="size-8 rounded-full bg-primary/20 grid place-items-center text-xs font-bold text-primary shrink-0 overflow-hidden">
                     {u.avatarUrl ? <img src={u.avatarUrl} alt={u.nombre} className="size-full object-cover" /> : initials}
@@ -167,17 +167,17 @@ function AttendeesSheet({ session, onClose, onEdit, onDelete }: { session: Sessi
       showCancelButton: true,
       confirmButtonText: 'Sí, cancelar',
       cancelButtonText: 'No',
-      background: '#0f0f11',
-      color: '#f8f8f8',
+      background: '#ffffff',
+      color: '#0B1B2B',
       confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#2a2a2f',
+      cancelButtonColor: '#E6EDF3',
       reverseButtons: true,
     });
     if (res.isConfirmed) cancelBooking.mutate(a.bookingId);
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-scrim flex items-end md:items-center justify-center" onClick={onClose}>
       <motion.div
         initial={{ y: 50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -205,12 +205,12 @@ function AttendeesSheet({ session, onClose, onEdit, onDelete }: { session: Sessi
             >
               <Trash2 size={15} />
             </button>
-            <button onClick={onClose} className="size-9 rounded-full bg-white/5 text-muted-foreground grid place-items-center hover:text-foreground transition-colors"><X size={18} /></button>
+            <button onClick={onClose} className="size-9 rounded-full bg-foreground/5 text-muted-foreground grid place-items-center hover:text-foreground transition-colors"><X size={18} /></button>
           </div>
         </div>
         <div className="overflow-y-auto p-4 space-y-2 flex-1">
           {isLoading ? (
-            Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-12 rounded-xl bg-white/5 animate-pulse" />)
+            Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-12 rounded-xl bg-foreground/5 animate-pulse" />)
           ) : !data?.attendees.length ? (
             <p className="text-sm text-muted-foreground text-center py-8">Nadie reservó esta clase aún.</p>
           ) : (
@@ -218,8 +218,8 @@ function AttendeesSheet({ session, onClose, onEdit, onDelete }: { session: Sessi
               const initials = a.nombre.split(' ').map((s) => s[0]).slice(0, 2).join('');
               const statColor = a.estado === 'asistio' ? 'text-green-400' : a.estado === 'no_asistio' ? 'text-red-400' : 'text-blue-400';
               return (
-                <div key={a.bookingId} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/5">
-                  <div className="size-9 rounded-full bg-white/10 grid place-items-center text-xs font-bold shrink-0 overflow-hidden">
+                <div key={a.bookingId} className="flex items-center gap-3 p-2.5 rounded-xl bg-foreground/5">
+                  <div className="size-9 rounded-full bg-foreground/10 grid place-items-center text-xs font-bold shrink-0 overflow-hidden">
                     {a.avatarUrl
                       ? <img src={a.avatarUrl} alt={a.nombre} className="size-full object-cover" />
                       : initials}
@@ -270,7 +270,7 @@ function CancelModal({ session, onClose }: { session: Session; onClose: () => vo
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="w-full max-w-sm">
         <Card className="border-red-500/30">
           <div className="flex items-start justify-between mb-4">
@@ -322,7 +322,7 @@ function EditSessionModal({ session, onClose }: { session: Session; onClose: () 
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim" onClick={onClose}>
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
         <Card>
           <div className="flex items-start justify-between mb-4">
@@ -393,7 +393,7 @@ function SessionCell({ session, onViewAttendees, onEdit, onDelete }: {
       className={`group relative w-full text-left rounded-lg p-1.5 border transition-all ${
         session.estado === 'cancelada'
           ? 'border-red-500/30 bg-red-500/10 opacity-60'
-          : 'border-white/10 bg-white/5 hover:border-white/20'
+          : 'border-foreground/10 bg-foreground/5 hover:border-foreground/20'
       }`}
       style={{ borderLeftColor: session.trainingColor || '#3DC4DB', borderLeftWidth: 3 }}
     >
@@ -402,7 +402,7 @@ function SessionCell({ session, onViewAttendees, onEdit, onDelete }: {
         <p className="text-[10px] font-semibold truncate leading-tight">{session.nombre}</p>
         <p className="text-[9px] text-muted-foreground">{session.horaInicio.slice(0, 5)}</p>
         <div className="flex items-center gap-1 mt-0.5 pr-9">
-          <div className="flex-1 h-0.5 bg-white/10 rounded-full overflow-hidden">
+          <div className="flex-1 h-0.5 bg-foreground/10 rounded-full overflow-hidden">
             <div className="h-full rounded-full" style={{ width: `${pct * 100}%`, backgroundColor: isFull ? '#ef4444' : (session.trainingColor || '#3DC4DB') }} />
           </div>
           <span className="text-[8px] text-muted-foreground">{session.ocupados}</span>
@@ -461,16 +461,16 @@ function WeeklyCalendar() {
     const fecha = format(new Date(session.fecha + 'T12:00:00'), "d 'de' MMMM", { locale: es });
     const result = await Swal.fire({
       title: 'Eliminar sesión',
-      html: `<span style="color:#a1a1aa">¿Eliminar <b style="color:#f8f8f8">${session.nombre}</b> del ${fecha}?<br/>Es definitivo: esta sesión no se volverá a generar automáticamente.</span>`,
+      html: `<span style="color:#5C6B7A">¿Eliminar <b style="color:#0B1B2B">${session.nombre}</b> del ${fecha}?<br/>Es definitivo: esta sesión no se volverá a generar automáticamente.</span>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11',
-      color: '#f8f8f8',
+      background: '#ffffff',
+      color: '#0B1B2B',
       confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#2a2a2f',
-      customClass: { popup: 'rounded-2xl border border-white/10' },
+      cancelButtonColor: '#E6EDF3',
+      customClass: { popup: 'rounded-2xl border border-foreground/10' },
       reverseButtons: true,
     });
     if (result.isConfirmed) deleteSession.mutate(session.id);
@@ -481,13 +481,13 @@ function WeeklyCalendar() {
       {/* Controles semana */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button onClick={() => setWeekOffset((v) => v - 1)} className="size-8 rounded-full border border-border flex items-center justify-center hover:bg-white/5 transition-colors">
+          <button onClick={() => setWeekOffset((v) => v - 1)} className="size-8 rounded-full border border-border flex items-center justify-center hover:bg-foreground/5 transition-colors">
             <ChevronLeft size={14} />
           </button>
           <span className="text-sm font-semibold">
             {format(weekStart, "d MMM", { locale: es })} – {format(weekEnd, "d MMM yyyy", { locale: es })}
           </span>
-          <button onClick={() => setWeekOffset((v) => v + 1)} className="size-8 rounded-full border border-border flex items-center justify-center hover:bg-white/5 transition-colors">
+          <button onClick={() => setWeekOffset((v) => v + 1)} className="size-8 rounded-full border border-border flex items-center justify-center hover:bg-foreground/5 transition-colors">
             <ChevronRight size={14} />
           </button>
           {weekOffset !== 0 && (
@@ -541,7 +541,7 @@ function WeeklyCalendar() {
                   {DIAS_ORDER.map((dia) => {
                     const sessions = byDay[dia].filter((s) => s.horaInicio.startsWith(hour));
                     return (
-                      <div key={dia} className="space-y-1 min-h-[64px] bg-white/1.5 border border-white/5 rounded-md p-1">
+                      <div key={dia} className="space-y-1 min-h-[64px] bg-foreground/1.5 border border-foreground/5 rounded-md p-1">
                         {sessions.map((s) => (
                           <SessionCell
                             key={s.id}

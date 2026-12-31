@@ -59,7 +59,7 @@ function PreviewCell({ nombre, color, horaInicio, horaFin, isNew, copias }: {
 }) {
   return (
     <div
-      className={`rounded-md p-1 text-left border min-h-[34px] transition-all ${isNew ? 'ring-2 ring-white/40 scale-105' : ''}`}
+      className={`rounded-md p-1 text-left border min-h-[34px] transition-all ${isNew ? 'ring-2 ring-primary/60 scale-105' : ''}`}
       style={{ borderLeftColor: color, borderLeftWidth: 3, backgroundColor: `${color}18`, borderColor: `${color}30` }}
     >
       <p className="text-[9px] font-semibold truncate" style={{ color }}>{nombre}</p>
@@ -130,7 +130,7 @@ function LivePreview({ templates, draft }: {
     <div className="overflow-x-auto">
       <div className="min-w-[480px] rounded-xl border border-border/60 overflow-hidden">
         {/* Header días */}
-        <div className="grid gap-0.5 bg-white/[0.03]" style={{ gridTemplateColumns: COLS }}>
+        <div className="grid gap-0.5 bg-foreground/[0.03]" style={{ gridTemplateColumns: COLS }}>
           <div />
           {DIAS.map((d) => (
             <div key={d} className={`text-center text-[10px] font-semibold py-1.5 ${draft?.dias.includes(d) ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}>
@@ -162,7 +162,7 @@ function LivePreview({ templates, draft }: {
                     return t ? (
                       <PreviewCell key={dia} nombre={t.nombre} color={t.trainingColor || '#3DC4DB'} horaInicio={t.horaInicio} horaFin={t.horaFin} copias={t.copias} />
                     ) : (
-                      <div key={dia} className="rounded-md border border-border/25 bg-white/[0.015] min-h-[34px]" />
+                      <div key={dia} className="rounded-md border border-border/25 bg-foreground/[0.015] min-h-[34px]" />
                     );
                   })}
                 </div>
@@ -175,7 +175,7 @@ function LivePreview({ templates, draft }: {
                   {DIAS.map((dia) => draft!.dias.includes(dia) ? (
                     <PreviewCell key={dia} nombre={draft!.nombre} color={draft!.color || '#3DC4DB'} horaInicio={draft!.horaInicio} horaFin={draftFin} isNew />
                   ) : (
-                    <div key={dia} className="rounded-md border border-border/25 bg-white/[0.015] min-h-[34px]" />
+                    <div key={dia} className="rounded-md border border-border/25 bg-foreground/[0.015] min-h-[34px]" />
                   ))}
                 </div>
               )}
@@ -309,7 +309,7 @@ function ClassForm({ trainingTypes, plans, templates, onSuccess, onDraftChange }
               style={
                 form.trainingTypeId === t.id
                   ? { backgroundColor: `${t.colorHex}25`, borderColor: t.colorHex, color: t.colorHex }
-                  : { borderColor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.5)' }
+                  : { borderColor: 'rgba(11,27,43,0.12)', color: 'rgba(11,27,43,0.55)' }
               }
             >
               <span className="size-2 rounded-full" style={{ backgroundColor: t.colorHex }} />
@@ -520,7 +520,7 @@ function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-4 bg-scrim" onClick={onClose}>
       <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
         <Card className="space-y-4">
           <div className="flex items-start justify-between">
@@ -553,7 +553,7 @@ function EditTemplateModal({ group, trainingTypes, plans, onClose, onSaved }: {
                   style={
                     trainingTypeId === t.id
                       ? { backgroundColor: `${t.colorHex}25`, borderColor: t.colorHex, color: t.colorHex }
-                      : { borderColor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.5)' }
+                      : { borderColor: 'rgba(11,27,43,0.12)', color: 'rgba(11,27,43,0.55)' }
                   }
                 >
                   <span className="size-2 rounded-full" style={{ backgroundColor: t.colorHex }} />
@@ -774,16 +774,16 @@ export function SchedulerAdmin() {
   async function handleDeleteTemplate(ids: string[], label: string) {
     const result = await Swal.fire({
       title: 'Eliminar clase',
-      html: `<span style="color:#a1a1aa">¿Eliminar <b style="color:#f8f8f8">${label}</b>? Se desactivará en todos los días y no generará más sesiones.</span>`,
+      html: `<span style="color:#5C6B7A">¿Eliminar <b style="color:#0B1B2B">${label}</b>? Se desactivará en todos los días y no generará más sesiones.</span>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11',
-      color: '#f8f8f8',
+      background: '#ffffff',
+      color: '#0B1B2B',
       confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#2a2a2f',
-      customClass: { popup: 'rounded-2xl border border-white/10' },
+      cancelButtonColor: '#E6EDF3',
+      customClass: { popup: 'rounded-2xl border border-foreground/10' },
       reverseButtons: true,
     });
     if (result.isConfirmed) deleteTemplateMutation.mutate(ids);

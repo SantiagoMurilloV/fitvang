@@ -1,41 +1,223 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────────────────
+   Tema claro "liquid glass": blancos translúcidos sobre un fondo con luz
+   azul Fitvang. Los colores de marca, de botones y de estado NO cambian
+   (primary, success, warning, destructive, orange).
+   ───────────────────────────────────────────────────────────────────────── */
 @theme {
-  --color-background: #0D0D0D;
-  --color-foreground: #FFFFFF;
-  --color-card: #1A1A1A;
-  --color-card-foreground: #FFFFFF;
-  --color-popover: #1A1A1A;
-  --color-popover-foreground: #FFFFFF;
+  --color-background: #F1F5F9;
+  --color-foreground: #0B1B2B;
+  --color-card: rgba(255, 255, 255, 0.74);
+  --color-card-foreground: #0B1B2B;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #0B1B2B;
   --color-primary: #3DC4DB;
   --color-primary-foreground: #0D0D0D;
   --color-accent: #4DD4E8;
   --color-accent-foreground: #0D0D0D;
-  --color-muted: #1A1A1A;
-  --color-muted-foreground: #888888;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-input: rgba(255, 255, 255, 0.08);
-  --color-ring: #4DD4E8;
+  --color-muted: #E6EDF3;
+  --color-muted-foreground: #5C6B7A;
+  --color-border: rgba(11, 27, 43, 0.09);
+  --color-input: rgba(11, 27, 43, 0.12);
+  --color-ring: #3DC4DB;
   --color-success: #22C55E;
   --color-warning: #F59E0B;
   --color-destructive: #FF6B6B;
   --color-orange: #FF8A3D;
+  /* Velo detrás de modales y hojas */
+  --color-scrim: rgba(11, 27, 43, 0.26);
 
   --radius: 1rem;
   --font-display: "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
 }
 
+:root {
+  color-scheme: light;
+  /* Luz de fondo: es lo que el vidrio "refracta" */
+  --fv-mesh:
+    radial-gradient(120vmax 70vmax at -15% -20%, rgba(61, 196, 219, 0.30), transparent 60%),
+    radial-gradient(90vmax 60vmax at 115% 5%, rgba(104, 164, 255, 0.20), transparent 60%),
+    radial-gradient(100vmax 70vmax at 50% 120%, rgba(61, 196, 219, 0.22), transparent 62%),
+    linear-gradient(180deg, #F8FBFD 0%, #EDF3F8 100%);
+  --fv-glass-bg: rgba(255, 255, 255, 0.66);
+  --fv-glass-strong: rgba(255, 255, 255, 0.9);
+  /* Paneles sobre el velo: casi opacos para que se lean blancos, no grises */
+  --fv-glass-panel: rgba(255, 255, 255, 0.95);
+  --fv-glass-border: rgba(255, 255, 255, 0.75);
+  --fv-glass-blur: blur(24px) saturate(180%);
+  --fv-shadow-sm: 0 1px 2px rgba(16, 42, 67, 0.04), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  --fv-shadow-md: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 10px 30px -14px rgba(16, 42, 67, 0.18), 0 2px 6px -2px rgba(16, 42, 67, 0.05);
+  --fv-shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 60px -18px rgba(16, 42, 67, 0.32), 0 6px 18px -8px rgba(16, 42, 67, 0.12);
+  /* Tono de tinta del azul Fitvang para TEXTO sobre blanco (el azul de
+     marca #3DC4DB se mantiene tal cual en fondos y botones) */
+  --fv-ink-primary: #0A8CA6;
+}
+
+html {
+  background: #F1F5F9;
+}
 html, body {
-  background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+/* El fondo vive en una capa fija detrás de todo: no se mueve al hacer scroll
+   (background-attachment: fixed falla en iOS) y el vidrio siempre tiene luz. */
+body {
+  background: transparent !important;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--fv-mesh);
+  pointer-events: none;
 }
 
 * {
   border-color: var(--color-border);
 }
+
+::selection {
+  background: rgba(61, 196, 219, 0.3);
+}
+
+/* ── Vidrio ─────────────────────────────────────────────────────────────── */
+/* Barra superior e inferior, burbujas: vidrio fino */
+@utility glass {
+  background-color: var(--fv-glass-bg);
+  -webkit-backdrop-filter: var(--fv-glass-blur);
+  backdrop-filter: var(--fv-glass-blur);
+  border-color: var(--fv-glass-border);
+  box-shadow: var(--fv-shadow-md);
+}
+/* Modales, hojas y menús: vidrio denso para que el texto se lea siempre */
+@utility glass-panel {
+  background-color: var(--fv-glass-panel);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  border-color: var(--fv-glass-border);
+  box-shadow: var(--fv-shadow-lg);
+}
+
+@layer components {
+  /* Toda superficie tipo tarjeta gana un borde de luz y una sombra suave.
+     Va en "components" para que cualquier utilidad shadow-* siga mandando. */
+  .bg-card {
+    box-shadow: var(--fv-shadow-sm);
+  }
+  .fv-card {
+    box-shadow: var(--fv-shadow-md);
+  }
+  /* Hojas que suben desde abajo: esquinas superiores redondeadas tipo iOS.
+     Si el panel trae su propio rounded-*, esa utilidad manda. */
+  .bg-scrim > .bg-card,
+  .bg-scrim > .glass-panel {
+    border-top-left-radius: 1.5rem;
+    border-top-right-radius: 1.5rem;
+  }
+}
+
+/* Tarjetas flotantes (menús, barras pegajosas): al quedar encima de contenido
+   necesitan desenfoque para no mezclarse con lo que pasa por debajo. */
+.sticky.bg-card,
+.absolute.bg-card,
+.fixed.bg-card {
+  background-color: var(--fv-glass-strong);
+  -webkit-backdrop-filter: var(--fv-glass-blur);
+  backdrop-filter: var(--fv-glass-blur);
+}
+
+/* Velo de modales: más claro que el negro de antes y con desenfoque real */
+.bg-scrim {
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+/* El panel de un modal (hijo o nieto del velo) pasa a vidrio denso */
+.bg-scrim > .bg-card,
+.bg-scrim > * > .bg-card {
+  background-color: var(--fv-glass-panel);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  border-color: var(--fv-glass-border);
+  box-shadow: var(--fv-shadow-lg);
+}
+
+/* Pantallas completas superpuestas (perfil de usuario, listas): mismo fondo
+   con luz que el resto de la app */
+.fixed.inset-0.bg-background {
+  background-image: var(--fv-mesh);
+}
+
+/* ── Legibilidad de texto de color sobre fondo claro ────────────────────────
+   Las etiquetas conservan su color (rojo, ámbar, verde…) y su fondo; solo el
+   TEXTO usa un tono más profundo del mismo color, porque el tono pastel que
+   se leía sobre negro no se lee sobre blanco. Para revertir: borrar el bloque. */
+.text-primary { color: var(--fv-ink-primary); }
+.text-primary\/60 { color: color-mix(in oklab, var(--fv-ink-primary) 70%, transparent); }
+.text-primary\/50 { color: color-mix(in oklab, var(--fv-ink-primary) 60%, transparent); }
+.hover\:text-primary:hover,
+.group:hover .group-hover\:text-primary { color: var(--fv-ink-primary); }
+.hover\:text-primary\/80:hover { color: color-mix(in oklab, var(--fv-ink-primary) 80%, transparent); }
+
+.text-red-300, .text-red-400, .hover\:text-red-400:hover, .text-destructive, .hover\:text-destructive:hover { color: #DC2626; }
+.text-red-400\/70 { color: rgba(220, 38, 38, 0.8); }
+.text-red-400\/60 { color: rgba(220, 38, 38, 0.72); }
+.text-amber-300, .text-amber-400, .text-warning { color: #B45309; }
+.text-green-300, .text-green-400, .text-success { color: #15803D; }
+.text-emerald-300, .text-emerald-400 { color: #047857; }
+.text-orange-400, .text-orange { color: #C2410C; }
+.text-blue-300, .text-blue-400, .hover\:text-blue-400:hover { color: #2563EB; }
+.text-blue-400\/60 { color: rgba(37, 99, 235, 0.72); }
+.text-pink-300, .text-pink-400 { color: #DB2777; }
+.text-purple-300, .text-purple-400 { color: #9333EA; }
+.text-violet-300, .text-violet-400 { color: #7C3AED; }
+.text-cyan-400 { color: #0E7490; }
+
+/* ── SweetAlert2: vidrio claro ──────────────────────────────────────────── */
+.swal2-container.swal2-backdrop-show {
+  background: var(--color-scrim) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+.swal2-popup:not(.swal2-toast) {
+  background: var(--fv-glass-panel) !important;
+  color: var(--color-foreground) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  border: 1px solid var(--fv-glass-border) !important;
+  border-radius: 1.5rem !important;
+  box-shadow: var(--fv-shadow-lg) !important;
+}
+.swal2-popup .swal2-title,
+.swal2-popup .swal2-html-container {
+  color: var(--color-foreground) !important;
+}
+.swal2-popup .swal2-html-container { opacity: 0.86; }
+.swal2-popup .swal2-input,
+.swal2-popup .swal2-textarea,
+.swal2-popup .swal2-select {
+  background: #FFFFFF;
+  color: var(--color-foreground);
+  border: 1px solid var(--color-input);
+  border-radius: 0.85rem;
+  box-shadow: none;
+}
+.swal2-popup .swal2-input:focus,
+.swal2-popup .swal2-textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(61, 196, 219, 0.22);
+}
+.swal2-popup .swal2-validation-message {
+  background: rgba(220, 38, 38, 0.08);
+  color: #B91C1C;
+}
+.swal2-popup .swal2-close { color: var(--color-muted-foreground); }
+.swal2-popup .swal2-styled { border-radius: 0.9rem !important; font-weight: 600; }
 
 /* Toasts (sonner): aparecen bien por debajo del notch Y del header de la app
    (en la PWA con viewport-fit=cover). +72px ≈ debajo de la barra superior. */
@@ -44,4 +226,15 @@ html, body {
 }
 [data-sonner-toaster][data-y-position="bottom"] {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+}
+[data-sonner-toast] {
+  border-radius: 1.1rem !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--fv-shadow-lg) !important;
+}
+
+/* Botón neutro de cancelar: gris claro con texto oscuro */
+.swal2-popup .swal2-styled.swal2-cancel {
+  color: var(--color-foreground) !important;
 }

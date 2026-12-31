@@ -67,7 +67,7 @@ function UserRow({ u, onSelect }: { u: UserRow; onSelect: () => void }) {
   return (
     <Card className={`${!u.activo ? 'border-red-500/40 bg-red-500/5' : ''}`}>
       <button onClick={onSelect} className="flex items-center gap-3 w-full text-left">
-        <div className="size-10 rounded-full bg-white/10 grid place-items-center text-sm font-bold shrink-0 overflow-hidden">
+        <div className="size-10 rounded-full bg-foreground/10 grid place-items-center text-sm font-bold shrink-0 overflow-hidden">
           {u.avatarUrl
             ? <img src={u.avatarUrl} alt={u.nombre} className="size-full object-cover" />
             : initials}
@@ -191,7 +191,7 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`relative w-10 h-6 rounded-full transition-colors shrink-0 ${checked ? 'bg-cyan-500' : 'bg-white/10'}`}
+      className={`relative w-10 h-6 rounded-full transition-colors shrink-0 ${checked ? 'bg-cyan-500' : 'bg-foreground/10'}`}
     >
       <span
         className={`absolute top-1 left-1 size-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : ''}`}
@@ -269,12 +269,12 @@ function PermissionsScreen({ onClose }: { onClose: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: '100%' }}
       transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-      className="fixed inset-0 z-50 bg-[#0a0a0a] flex flex-col"
+      className="fixed inset-0 z-50 bg-background flex flex-col"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-4 border-b border-white/10 shrink-0">
-        <button onClick={onClose} className="size-8 grid place-items-center rounded-full hover:bg-white/10">
+      <div className="flex items-center gap-3 px-4 py-4 border-b border-foreground/10 shrink-0">
+        <button onClick={onClose} className="size-8 grid place-items-center rounded-full hover:bg-foreground/10">
           <X size={18} />
         </button>
         <div className="flex-1">
@@ -298,7 +298,7 @@ function PermissionsScreen({ onClose }: { onClose: () => void }) {
             key={r}
             onClick={() => setActiveRole(r)}
             className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${
-              activeRole === r ? 'bg-white/15 text-white' : 'text-muted-foreground hover:bg-white/5'
+              activeRole === r ? 'bg-foreground/10 text-foreground' : 'text-muted-foreground hover:bg-foreground/5'
             }`}
           >
             {PERM_ROLE_LABELS[r]}
@@ -315,7 +315,7 @@ function PermissionsScreen({ onClose }: { onClose: () => void }) {
               key={s}
               onClick={() => setActiveSection(s)}
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                activeSection === s ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30' : 'text-muted-foreground hover:bg-white/5'
+                activeSection === s ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30' : 'text-muted-foreground hover:bg-foreground/5'
               }`}
             >
               <Icon size={12} />
@@ -330,7 +330,7 @@ function PermissionsScreen({ onClose }: { onClose: () => void }) {
         {activeSection === 'limites' ? (
           <div className="space-y-3 pt-2">
             {LIMIT_LABELS.map(({ key, label, unit }) => (
-              <div key={key} className="flex items-center justify-between gap-3 bg-white/5 rounded-xl px-4 py-3">
+              <div key={key} className="flex items-center justify-between gap-3 bg-foreground/5 rounded-xl px-4 py-3">
                 <div>
                   <p className="text-sm font-medium">{label}</p>
                   <p className="text-xs text-muted-foreground">{unit} · vacío = sin límite</p>
@@ -341,7 +341,7 @@ function PermissionsScreen({ onClose }: { onClose: () => void }) {
                   value={role.limites[key] ?? ''}
                   onChange={(e) => setLimit(key, e.target.value)}
                   placeholder="∞"
-                  className="w-20 h-9 rounded-lg bg-white/10 border border-white/10 text-center text-sm focus:border-cyan-500 focus:outline-none"
+                  className="w-20 h-9 rounded-lg bg-foreground/10 border border-foreground/10 text-center text-sm focus:border-cyan-500 focus:outline-none"
                 />
               </div>
             ))}
@@ -351,7 +351,7 @@ function PermissionsScreen({ onClose }: { onClose: () => void }) {
             {(activeSection === 'secciones' ? SECTION_LABELS : activeSection === 'acciones' ? ACTION_LABELS : NOTIF_LABELS)
               .filter(({ roles }) => !roles || roles.includes(activeRole))
               .map(({ key, label }) => (
-              <div key={key} className="flex items-center justify-between gap-3 bg-white/5 rounded-xl px-4 py-3">
+              <div key={key} className="flex items-center justify-between gap-3 bg-foreground/5 rounded-xl px-4 py-3">
                 <p className="text-sm font-medium">{label}</p>
                 <Toggle
                   checked={role[activeSection][key] ?? false}
@@ -479,8 +479,8 @@ export function UsersAdmin() {
                            <code style="font-size:20px;font-weight:700;letter-spacing:1px">${pwd}</code>
                            <button id="fv-copy-pwd" type="button" style="cursor:pointer;border:1px solid #3DC4DB;background:transparent;color:#3DC4DB;border-radius:6px;padding:4px 10px;font-size:13px">Copiar</button>
                          </div>`,
-                  background: '#0f0f11',
-                  color: '#f8f8f8',
+                  background: '#ffffff',
+                  color: '#0B1B2B',
                   confirmButtonText: 'Listo',
                   confirmButtonColor: '#3DC4DB',
                   didOpen: () => {

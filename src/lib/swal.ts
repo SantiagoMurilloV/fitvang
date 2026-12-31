@@ -1,7 +1,7 @@
 import Swal from 'sweetalert2';
 
 /**
- * Diálogo de confirmación con el tema oscuro de Fitvang (antes repetido ~11 veces
+ * Diálogo de confirmación con el tema de Fitvang (antes repetido ~11 veces
  * con la misma config de Swal.fire). Devuelve true si el usuario confirma.
  */
 export async function swalConfirm(opts: {
@@ -19,12 +19,12 @@ export async function swalConfirm(opts: {
     showCancelButton: true,
     confirmButtonText: opts.confirmButtonText ?? 'Confirmar',
     cancelButtonText: opts.cancelButtonText ?? 'Cancelar',
-    background: '#0f0f11',
-    color: '#f8f8f8',
+    background: '#ffffff',
+    color: '#0B1B2B',
     confirmButtonColor: opts.confirmButtonColor ?? '#3DC4DB',
-    cancelButtonColor: '#2a2a2f',
+    cancelButtonColor: '#E6EDF3',
     customClass: {
-      popup: 'rounded-2xl border border-white/10',
+      popup: 'rounded-2xl border border-foreground/10',
       confirmButton: 'rounded-xl font-semibold',
       cancelButton: 'rounded-xl font-semibold',
     },

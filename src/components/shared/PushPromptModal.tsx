@@ -52,14 +52,14 @@ export function PushPromptModal({ open, onClose }: Props) {
         >
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-scrim"
             onClick={onClose}
           />
 
           {/* Card */}
           <motion.div
             key="push-card"
-            className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-[#111] shadow-2xl overflow-hidden"
+            className="relative z-10 w-full max-w-md rounded-3xl border glass-panel overflow-hidden"
             initial={{ opacity: 0, y: 60 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 60 }}
@@ -71,14 +71,14 @@ export function PushPromptModal({ open, onClose }: Props) {
             <div className="p-8 flex flex-col items-center gap-6">
               {/* Logo */}
               <img
-                src="/icons/logo.png"
+                src="/icons/icon-192.png"
                 alt="Fitvang"
-                className="h-16 w-auto object-contain"
+                className="size-16 rounded-[22%] object-cover shadow-[0_10px_30px_-8px_rgba(61,196,219,0.6)]"
               />
 
               {/* Headline */}
               <div className="text-center space-y-2">
-                <h2 className="text-2xl font-bold text-white leading-tight">
+                <h2 className="text-2xl font-bold text-foreground leading-tight">
                   Activa las notificaciones
                 </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -106,7 +106,7 @@ export function PushPromptModal({ open, onClose }: Props) {
                         />
                       </svg>
                     </span>
-                    <span className="text-sm text-white/90">{text}</span>
+                    <span className="text-sm text-foreground/90">{text}</span>
                   </li>
                 ))}
               </ul>
@@ -130,7 +130,7 @@ export function PushPromptModal({ open, onClose }: Props) {
               {/* Ghost dismiss link */}
               <button
                 onClick={onClose}
-                className="text-xs text-muted-foreground hover:text-white transition-colors"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 Ahora no
               </button>

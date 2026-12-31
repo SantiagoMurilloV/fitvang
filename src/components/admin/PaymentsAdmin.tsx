@@ -39,7 +39,7 @@ const ESTADO_STYLES: Record<Payment['estado'], string> = {
   exitoso: 'bg-green-500/15 text-green-400 border-green-500/30',
   pendiente: 'bg-red-500/15 text-red-400 border-red-500/30',
   fallido: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
-  reembolsado: 'bg-white/10 text-muted-foreground border-border',
+  reembolsado: 'bg-foreground/10 text-muted-foreground border-border',
 };
 
 const METODO_STYLES: Record<string, string> = {
@@ -116,7 +116,7 @@ export function PaymentsAdmin() {
   async function handleRevisar(payment: Payment) {
     const result = await Swal.fire({
       title: 'Comprobante de pago',
-      html: `<p style="font-size:13px;color:#9ca3af;margin-bottom:8px;">${payment.nombre} · ${formatCop(payment.monto)} · ${payment.metodo}</p>
+      html: `<p style="font-size:13px;color:#5C6B7A;margin-bottom:8px;">${payment.nombre} · ${formatCop(payment.monto)} · ${payment.metodo}</p>
         <a href="${payment.comprobanteUrl}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#3DC4DB;text-decoration:underline;">Abrir imagen completa</a>`,
       imageUrl: payment.comprobanteUrl!,
       imageAlt: 'Comprobante',
@@ -125,9 +125,9 @@ export function PaymentsAdmin() {
       confirmButtonText: 'Aprobar pago',
       denyButtonText: 'Rechazar',
       cancelButtonText: 'Cerrar',
-      background: '#0f0f11', color: '#f8f8f8',
-      confirmButtonColor: '#22c55e', denyButtonColor: '#ef4444', cancelButtonColor: '#2a2a2f',
-      customClass: { popup: 'rounded-2xl border border-white/10', confirmButton: 'rounded-xl font-semibold', denyButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold', image: 'rounded-xl max-h-[50vh] object-contain' },
+      background: '#ffffff', color: '#0B1B2B',
+      confirmButtonColor: '#22c55e', denyButtonColor: '#ef4444', cancelButtonColor: '#E6EDF3',
+      customClass: { popup: 'rounded-2xl border border-foreground/10', confirmButton: 'rounded-xl font-semibold', denyButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold', image: 'rounded-xl max-h-[50vh] object-contain' },
       reverseButtons: true,
     });
     if (result.isConfirmed) {
@@ -141,14 +141,14 @@ export function PaymentsAdmin() {
   function handleVerComprobante(payment: Payment) {
     Swal.fire({
       title: 'Comprobante de pago',
-      html: `<p style="font-size:13px;color:#9ca3af;margin-bottom:8px;">${payment.nombre} · ${formatCop(payment.monto)} · ${payment.metodo}</p>
+      html: `<p style="font-size:13px;color:#5C6B7A;margin-bottom:8px;">${payment.nombre} · ${formatCop(payment.monto)} · ${payment.metodo}</p>
         <a href="${payment.comprobanteUrl}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#3DC4DB;text-decoration:underline;">Abrir imagen completa</a>`,
       imageUrl: payment.comprobanteUrl!,
       imageAlt: 'Comprobante',
       confirmButtonText: 'Cerrar',
-      background: '#0f0f11', color: '#f8f8f8',
-      confirmButtonColor: '#2a2a2f',
-      customClass: { popup: 'rounded-2xl border border-white/10', confirmButton: 'rounded-xl font-semibold', image: 'rounded-xl max-h-[50vh] object-contain' },
+      background: '#ffffff', color: '#0B1B2B',
+      confirmButtonColor: '#475569',
+      customClass: { popup: 'rounded-2xl border border-foreground/10', confirmButton: 'rounded-xl font-semibold', image: 'rounded-xl max-h-[50vh] object-contain' },
     });
   }
 
@@ -160,9 +160,9 @@ export function PaymentsAdmin() {
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11', color: '#f8f8f8',
-      confirmButtonColor: '#ef4444', cancelButtonColor: '#2a2a2f',
-      customClass: { popup: 'rounded-2xl border border-white/10', confirmButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold' },
+      background: '#ffffff', color: '#0B1B2B',
+      confirmButtonColor: '#ef4444', cancelButtonColor: '#E6EDF3',
+      customClass: { popup: 'rounded-2xl border border-foreground/10', confirmButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold' },
       reverseButtons: true,
     });
     if (result.isConfirmed) deletePago.mutate(payment.id);
@@ -226,7 +226,7 @@ export function PaymentsAdmin() {
         <button
           onClick={() => moverMes(-1)}
           disabled={mes <= mesMasAntiguo}
-          className="size-9 grid place-items-center rounded-lg hover:bg-white/10 transition disabled:opacity-30"
+          className="size-9 grid place-items-center rounded-lg hover:bg-foreground/10 transition disabled:opacity-30"
         >
           <ChevronLeft className="size-4" />
         </button>
@@ -234,7 +234,7 @@ export function PaymentsAdmin() {
         <button
           onClick={() => moverMes(1)}
           disabled={mes >= currentMonth}
-          className="size-9 grid place-items-center rounded-lg hover:bg-white/10 transition disabled:opacity-30"
+          className="size-9 grid place-items-center rounded-lg hover:bg-foreground/10 transition disabled:opacity-30"
         >
           <ChevronRight className="size-4" />
         </button>
@@ -301,7 +301,7 @@ export function PaymentsAdmin() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-semibold text-sm">{payment.nombre}</p>
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full border ${METODO_STYLES[payment.metodo] ?? 'bg-white/10 text-muted-foreground border-border'}`}
+                        className={`text-[10px] px-2 py-0.5 rounded-full border ${METODO_STYLES[payment.metodo] ?? 'bg-foreground/10 text-muted-foreground border-border'}`}
                       >
                         {payment.metodo}
                       </span>

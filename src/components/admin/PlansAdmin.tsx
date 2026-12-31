@@ -159,7 +159,7 @@ function TarifasModal({ plans, onClose, onSuccess }: { plans: PlanType[]; onClos
   }, {});
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-scrim flex items-end md:items-center justify-center" onClick={onClose}>
       <div className="w-full max-w-lg bg-card border-t md:border border-border md:rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">Cambio de precios</h2>
@@ -293,8 +293,8 @@ function PlanFormModal({
       title: 'Nueva categoría',
       html: `
         <input id="cat-nombre" placeholder="Nombre (ej: Yoga, Boxeo…)" maxlength="100"
-          style="width:100%;height:44px;padding:0 14px;border-radius:12px;background:#0a0a0c;border:1px solid rgba(255,255,255,0.12);color:#f8f8f8;font-size:14px;outline:none;box-sizing:border-box;" />
-        <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px;color:#9ca3af;">
+          style="width:100%;height:44px;padding:0 14px;border-radius:12px;background:#ffffff;border:1px solid rgba(11,27,43,0.14);color:#0B1B2B;font-size:14px;outline:none;box-sizing:border-box;" />
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px;color:#5C6B7A;">
           Color de la categoría
           <input type="color" id="cat-color" value="${sugerido}" style="width:52px;height:34px;border:none;background:none;cursor:pointer;" />
         </label>`,
@@ -302,9 +302,9 @@ function PlanFormModal({
       showCancelButton: true,
       confirmButtonText: 'Crear categoría',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11', color: '#f8f8f8',
-      confirmButtonColor: '#3DC4DB', cancelButtonColor: '#2a2a2f',
-      customClass: { popup: 'rounded-2xl border border-white/10', confirmButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold' },
+      background: '#ffffff', color: '#0B1B2B',
+      confirmButtonColor: '#3DC4DB', cancelButtonColor: '#E6EDF3',
+      customClass: { popup: 'rounded-2xl border border-foreground/10', confirmButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold' },
       reverseButtons: true,
       preConfirm: () => {
         const nombre = (document.getElementById('cat-nombre') as HTMLInputElement).value.trim();
@@ -336,7 +336,7 @@ function PlanFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-scrim flex items-end md:items-center justify-center" onClick={onClose}>
       <div className="w-full max-w-md bg-card border-t md:border border-border md:rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">{isEdit ? 'Editar plan' : 'Nuevo plan'}</h2>
@@ -460,11 +460,11 @@ function PlanCard({ plan, trainingTypes, onEdit, onRefetch }: { plan: PlanType; 
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
-      background: '#0f0f11',
-      color: '#f8f8f8',
+      background: '#ffffff',
+      color: '#0B1B2B',
       confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#2a2a2f',
-      customClass: { popup: 'rounded-2xl border border-white/10', confirmButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold' },
+      cancelButtonColor: '#E6EDF3',
+      customClass: { popup: 'rounded-2xl border border-foreground/10', confirmButton: 'rounded-xl font-semibold', cancelButton: 'rounded-xl font-semibold' },
       reverseButtons: true,
     });
     if (!result.isConfirmed) return;
@@ -490,7 +490,7 @@ function PlanCard({ plan, trainingTypes, onEdit, onRefetch }: { plan: PlanType; 
               <p className="text-xs text-muted-foreground">{plan.trainingNombre}</p>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <button onClick={onEdit} className="size-7 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors">
+              <button onClick={onEdit} className="size-7 rounded-lg bg-foreground/5 hover:bg-foreground/10 flex items-center justify-center transition-colors">
                 <Pencil size={12} />
               </button>
               <button onClick={handleDelete} className="size-7 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 flex items-center justify-center transition-colors">
@@ -519,7 +519,7 @@ function PlanCard({ plan, trainingTypes, onEdit, onRefetch }: { plan: PlanType; 
               className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors ${
                 plan.activo
                   ? 'bg-green-500/10 text-green-400 border-green-500/20 hover:bg-green-500/20'
-                  : 'bg-white/5 text-muted-foreground border-border hover:bg-white/10'
+                  : 'bg-foreground/5 text-muted-foreground border-border hover:bg-foreground/10'
               }`}
             >
               {plan.activo ? 'Activo' : 'Inactivo'}

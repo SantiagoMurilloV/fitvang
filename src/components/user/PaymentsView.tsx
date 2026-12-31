@@ -74,7 +74,7 @@ function CuentasCard({ cuentas }: { cuentas: Cuenta[] }) {
       </p>
       <div className="mt-3 space-y-2">
         {cuentas.map((cta, i) => (
-          <div key={i} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-border px-3 py-2.5">
+          <div key={i} className="flex items-center justify-between gap-3 rounded-xl bg-foreground/5 border border-border px-3 py-2.5">
             <div className="min-w-0">
               <p className="text-sm font-semibold">{cta.banco}</p>
               <p className="text-xs text-muted-foreground">
@@ -150,9 +150,9 @@ function PagarModal({ target, cuentas, onClose }: { target: PagoTarget; cuentas:
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-scrim" onClick={onClose} />
       <motion.div
-        className="relative z-10 w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-border bg-[#111] shadow-2xl max-h-[90dvh] overflow-y-auto"
+        className="relative z-10 w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-border glass-panel shadow-2xl max-h-[90dvh] overflow-y-auto"
         initial={{ opacity: 0, y: 60 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 60 }}
@@ -166,13 +166,13 @@ function PagarModal({ target, cuentas, onClose }: { target: PagoTarget; cuentas:
               <p className="text-2xl font-bold text-primary mt-1">{formatCop(target.monto)}</p>
               {target.descripcion && <p className="text-xs text-muted-foreground mt-0.5">{target.descripcion}</p>}
             </div>
-            <button onClick={onClose} className="size-8 shrink-0 rounded-full bg-white/5 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+            <button onClick={onClose} className="size-8 shrink-0 rounded-full bg-foreground/5 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
               <X className="size-4" />
             </button>
           </div>
 
           {transferibles.length > 0 && (
-            <div className="rounded-xl bg-white/5 border border-border p-3 space-y-1.5">
+            <div className="rounded-xl bg-foreground/5 border border-border p-3 space-y-1.5">
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Transfiere a</p>
               {transferibles.map((cta, i) => (
                 <p key={i} className="text-xs">
@@ -193,7 +193,7 @@ function PagarModal({ target, cuentas, onClose }: { target: PagoTarget; cuentas:
                   className={`flex-1 h-10 rounded-xl text-sm font-semibold border transition ${
                     metodo === value
                       ? 'bg-primary/15 border-primary/50 text-primary'
-                      : 'bg-white/5 border-border text-muted-foreground hover:text-foreground'
+                      : 'bg-foreground/5 border-border text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {label}
@@ -212,7 +212,7 @@ function PagarModal({ target, cuentas, onClose }: { target: PagoTarget; cuentas:
                 onChange={(e) => onPickFile(e.target.files?.[0] ?? null)}
               />
               {preview ? (
-                <img src={preview} alt="Comprobante" className="w-full max-h-64 object-contain rounded-xl border border-border bg-black/40" />
+                <img src={preview} alt="Comprobante" className="w-full max-h-64 object-contain rounded-xl border border-border bg-foreground/5" />
               ) : (
                 <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border py-8 text-muted-foreground hover:border-primary hover:text-primary transition-colors">
                   <ImageUp className="size-6" />

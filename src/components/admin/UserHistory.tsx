@@ -86,15 +86,15 @@ const CHIP = 'text-[10px] px-2 py-0.5 rounded-full border whitespace-nowrap';
 const RESULTADO: Record<Resultado, { label: string; cls: string }> = {
   asistio: { label: 'Asistió', cls: 'bg-green-500/10 text-green-400 border-green-500/20' },
   falto: { label: 'No asistió', cls: 'bg-red-500/10 text-red-400 border-red-500/20' },
-  cancelada: { label: 'Cancelada', cls: 'bg-white/5 text-muted-foreground border-border' },
+  cancelada: { label: 'Cancelada', cls: 'bg-foreground/5 text-muted-foreground border-border' },
   sin_marcar: { label: 'Sin marcar', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
   reservada: { label: 'Reservada', cls: 'bg-primary/10 text-primary border-primary/30' },
 };
 const PLAN_ESTADO: Record<PlanHist['estado'], { label: string; cls: string }> = {
   activo: { label: 'Vigente', cls: 'bg-green-500/10 text-green-400 border-green-500/20' },
-  vencido: { label: 'Vencido', cls: 'bg-white/5 text-muted-foreground border-border' },
+  vencido: { label: 'Vencido', cls: 'bg-foreground/5 text-muted-foreground border-border' },
   pausado: { label: 'Pausado', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
-  cancelado: { label: 'Anterior', cls: 'bg-white/5 text-muted-foreground border-border' },
+  cancelado: { label: 'Anterior', cls: 'bg-foreground/5 text-muted-foreground border-border' },
 };
 const METODO: Record<string, string> = {
   efectivo: 'Efectivo', transferencia: 'Transferencia', nequi: 'Nequi',
@@ -104,7 +104,7 @@ function pagoEstado(p: PagoHist): { label: string; cls: string } {
   if (p.estado === 'exitoso') return { label: 'Pagado', cls: 'bg-green-500/10 text-green-400 border-green-500/20' };
   if (p.estado === 'pendiente' && p.enRevision) return { label: 'En revisión', cls: 'bg-primary/10 text-primary border-primary/30' };
   if (p.estado === 'pendiente') return { label: 'Pendiente', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/20' };
-  if (p.estado === 'reembolsado') return { label: 'Reembolsado', cls: 'bg-white/5 text-muted-foreground border-border' };
+  if (p.estado === 'reembolsado') return { label: 'Reembolsado', cls: 'bg-foreground/5 text-muted-foreground border-border' };
   return { label: 'Fallido', cls: 'bg-red-500/10 text-red-400 border-red-500/20' };
 }
 

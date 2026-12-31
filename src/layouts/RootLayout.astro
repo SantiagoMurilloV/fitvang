@@ -6,18 +6,18 @@ interface Props {
 const { title = "Fitvang" } = Astro.props;
 ---
 <!doctype html>
-<html lang="es" class="dark">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0D0D0D" />
+    <meta name="theme-color" content="#F1F5F9" />
 
     <!-- PWA -->
     <link rel="manifest" href="/manifest.webmanifest" />
 
     <!-- iOS PWA -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Fitvang" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
 
@@ -45,9 +45,9 @@ const { title = "Fitvang" } = Astro.props;
 
     <!-- PWA splash — solo en producción (en dev cubría todo de negro si un script fallaba) -->
     {import.meta.env.PROD && (
-      <div id="pwa-splash" style="position:fixed;inset:0;z-index:99999;background:#0D0D0D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity 0.2s ease;">
-        <img src="/icons/icon-192.png" alt="Fitvang" style="width:72px;height:72px;border-radius:20px;box-shadow:0 0 32px rgba(61,196,219,0.3);" />
-        <div style="width:120px;height:3px;background:rgba(255,255,255,0.08);border-radius:9px;overflow:hidden;">
+      <div id="pwa-splash" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(120vmax 70vmax at -15% -20%,rgba(61,196,219,0.30),transparent 60%),linear-gradient(180deg,#F8FBFD,#EDF3F8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity 0.2s ease;">
+        <img src="/icons/icon-192.png" alt="Fitvang" style="width:72px;height:72px;border-radius:20px;box-shadow:0 14px 36px -10px rgba(61,196,219,0.55);" />
+        <div style="width:120px;height:3px;background:rgba(11,27,43,0.08);border-radius:9px;overflow:hidden;">
           <div id="splash-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#3DC4DB,#4DD4E8);border-radius:9px;transition:width 0.6s cubic-bezier(.4,0,.2,1);"></div>
         </div>
       </div>

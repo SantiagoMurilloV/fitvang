@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'fitvang-v2';
+const CACHE_VERSION = 'fitvang-v3';
 const OFFLINE_URL = '/offline';
 
 // Solo cacheamos assets estáticos en precache — NUNCA rutas SSR

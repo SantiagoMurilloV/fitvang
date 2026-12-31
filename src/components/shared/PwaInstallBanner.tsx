@@ -41,7 +41,7 @@ function usePwaInstallBanner() {
 
 // bottom: en la app el banner debe librar el bottom nav (bottom-20); en el
 // login no hay nav, así que puede ir más abajo.
-export function PwaInstallBanner({ bottom = 'bottom-20' }: { bottom?: string }) {
+export function PwaInstallBanner({ bottom = 'bottom-24' }: { bottom?: string }) {
   const { platform, dismiss, install } = usePwaInstallBanner();
   if (!platform) return null;
   return (

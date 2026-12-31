@@ -35,14 +35,14 @@ export function TermsDocModal({ userId, onClose }: { userId: string; onClose: ()
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[400] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-[400] flex items-end sm:items-center justify-center bg-scrim p-0 sm:p-4"
       onClick={onClose}
     >
       <motion.div
         initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-2xl bg-[#111] border border-border rounded-t-3xl sm:rounded-2xl flex flex-col max-h-[94vh] sm:max-h-[88vh]"
+        className="w-full sm:max-w-2xl glass-panel border border-border rounded-t-3xl sm:rounded-2xl flex flex-col max-h-[94vh] sm:max-h-[88vh]"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         {/* Header */}
@@ -56,7 +56,7 @@ export function TermsDocModal({ userId, onClose }: { userId: string; onClose: ()
           </div>
           <button
             onClick={onClose}
-            className="size-9 rounded-full border border-border grid place-items-center hover:bg-white/5 active:scale-95 transition shrink-0"
+            className="size-9 rounded-full border border-border grid place-items-center hover:bg-foreground/5 active:scale-95 transition shrink-0"
             aria-label="Cerrar"
           >
             <X className="size-4" />
@@ -88,7 +88,7 @@ export function TermsDocModal({ userId, onClose }: { userId: string; onClose: ()
         <div className="p-5 pt-3 border-t border-border shrink-0 flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 h-12 rounded-xl border border-border font-semibold text-sm hover:bg-white/5 active:scale-[0.98] transition"
+            className="flex-1 h-12 rounded-xl border border-border font-semibold text-sm hover:bg-foreground/5 active:scale-[0.98] transition"
           >
             Cerrar
           </button>

@@ -112,18 +112,18 @@ function MinorCard({ minor }: { minor: Minor }) {
       {/* Análisis del menor */}
       {s && (
         <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-xl bg-white/5 border border-border p-2.5 flex flex-col items-center">
+          <div className="rounded-xl bg-foreground/5 border border-border p-2.5 flex flex-col items-center">
             <div className="flex items-center gap-1">
               <Flame className="size-3.5 text-orange-400" />
               <p className="text-base font-bold">{s.rachaActual}</p>
             </div>
             <p className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">Racha</p>
           </div>
-          <div className="rounded-xl bg-white/5 border border-border p-2.5 flex flex-col items-center">
+          <div className="rounded-xl bg-foreground/5 border border-border p-2.5 flex flex-col items-center">
             <p className="text-base font-bold">{s.porcentaje}%</p>
             <p className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">Asistencia mes</p>
           </div>
-          <div className="rounded-xl bg-white/5 border border-border p-2.5 flex flex-col items-center">
+          <div className="rounded-xl bg-foreground/5 border border-border p-2.5 flex flex-col items-center">
             <div className="flex items-center gap-1">
               <Trophy className="size-3.5 text-amber-400" />
               <p className="text-base font-bold">{s.rachaMaxima}</p>
@@ -141,11 +141,11 @@ function MinorCard({ minor }: { minor: Minor }) {
         {bookings.isLoading ? (
           <div className="space-y-2">
             {[0, 1].map((i) => (
-              <div key={i} className="h-12 rounded-xl bg-white/5 animate-pulse" />
+              <div key={i} className="h-12 rounded-xl bg-foreground/5 animate-pulse" />
             ))}
           </div>
         ) : upcoming.length === 0 ? (
-          <div className="rounded-xl bg-white/5 border border-border p-3 text-center">
+          <div className="rounded-xl bg-foreground/5 border border-border p-3 text-center">
             <p className="text-xs text-muted-foreground">Sin clases reservadas</p>
           </div>
         ) : (
@@ -153,7 +153,7 @@ function MinorCard({ minor }: { minor: Minor }) {
             {upcoming.map((b) => (
               <div
                 key={b.sessionId}
-                className="flex items-center gap-2.5 rounded-xl bg-white/5 border border-border p-3"
+                className="flex items-center gap-2.5 rounded-xl bg-foreground/5 border border-border p-3"
               >
                 <div
                   className="w-1 self-stretch rounded-full shrink-0"
@@ -220,10 +220,10 @@ export function AcudienteDashboard() {
             {[0, 1].map((i) => (
               <div key={i} className="rounded-2xl bg-card border border-border p-5 animate-pulse space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-white/10" />
+                  <div className="w-12 h-12 rounded-full bg-foreground/10" />
                   <div className="space-y-1.5">
-                    <div className="h-4 w-28 bg-white/10 rounded" />
-                    <div className="h-3 w-16 bg-white/10 rounded" />
+                    <div className="h-4 w-28 bg-foreground/10 rounded" />
+                    <div className="h-3 w-16 bg-foreground/10 rounded" />
                   </div>
                 </div>
               </div>

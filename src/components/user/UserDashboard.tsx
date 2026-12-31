@@ -113,9 +113,9 @@ export function UserDashboard() {
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
         {plan.isLoading ? (
           <div className="rounded-2xl bg-card border border-border p-5 animate-pulse space-y-3">
-            <div className="h-4 w-24 bg-white/10 rounded" />
-            <div className="h-7 w-48 bg-white/10 rounded" />
-            <div className="h-2 w-full bg-white/10 rounded-full" />
+            <div className="h-4 w-24 bg-foreground/10 rounded" />
+            <div className="h-7 w-48 bg-foreground/10 rounded" />
+            <div className="h-2 w-full bg-foreground/10 rounded-full" />
           </div>
         ) : !p ? (
           <Card className="border-border text-center py-8 space-y-3">
@@ -147,7 +147,7 @@ export function UserDashboard() {
                 <span>{diasRestantes} días restantes</span>
                 <span>Hasta {new Date(p.fechaFin).toLocaleDateString('es-CO')}</span>
               </div>
-              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-foreground/10 overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-primary to-cyan-400 transition-all"
                   style={{ width: `${progressPct}%` }}
@@ -217,10 +217,10 @@ export function UserDashboard() {
           <div className="space-y-2">
             {[0, 1].map((i) => (
               <div key={i} className="rounded-2xl bg-card border border-border p-4 animate-pulse flex gap-3">
-                <div className="w-1 h-12 rounded-full bg-white/10" />
+                <div className="w-1 h-12 rounded-full bg-foreground/10" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 w-32 bg-white/10 rounded" />
-                  <div className="h-3 w-20 bg-white/10 rounded" />
+                  <div className="h-4 w-32 bg-foreground/10 rounded" />
+                  <div className="h-3 w-20 bg-foreground/10 rounded" />
                 </div>
               </div>
             ))}

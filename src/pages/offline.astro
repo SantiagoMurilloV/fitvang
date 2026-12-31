@@ -3,17 +3,17 @@
 // No usa RootLayout para evitar dependencias SSR
 ---
 <!doctype html>
-<html lang="es" class="dark">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0D0D0D" />
+    <meta name="theme-color" content="#F1F5F9" />
     <title>Fitvang — Sin conexión</title>
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
-        background: #0D0D0D;
-        color: #fafafa;
+        background: radial-gradient(120vmax 70vmax at -15% -20%, rgba(61,196,219,0.30), transparent 60%), linear-gradient(180deg, #F8FBFD, #EDF3F8);
+        color: #0B1B2B;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         min-height: 100dvh;
         display: flex;
@@ -24,12 +24,12 @@
         padding: 24px;
         text-align: center;
       }
-      img { width: 72px; height: 72px; border-radius: 16px; opacity: 0.9; }
+      img { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 14px 36px -10px rgba(61,196,219,0.55); }
       h1 { font-size: 1.25rem; font-weight: 700; }
-      p { font-size: 0.9rem; color: #888; line-height: 1.5; max-width: 260px; }
+      p { font-size: 0.9rem; color: #5C6B7A; line-height: 1.5; max-width: 260px; }
       button {
-        background: #06b6d4;
-        color: #000;
+        background: #3DC4DB;
+        color: #0D0D0D;
         border: none;
         border-radius: 12px;
         padding: 12px 28px;
@@ -40,7 +40,7 @@
     </style>
   </head>
   <body>
-    <img src="/icons/logo.png" alt="Fitvang" />
+    <img src="/icons/icon-192.png" alt="Fitvang" />
     <h1>Sin conexión</h1>
     <p>Revisa tu internet e intenta de nuevo. Tus datos guardados siguen disponibles.</p>
     <button onclick="window.location.reload()">Reintentar</button>

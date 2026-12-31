@@ -53,7 +53,7 @@ const PAGO_ESTADO: Record<string, { label: string; cls: string }> = {
   exitoso: { label: 'Pagado', cls: 'text-green-400 bg-green-500/10 border-green-500/20' },
   pendiente: { label: 'Pendiente', cls: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
   fallido: { label: 'Fallido', cls: 'text-red-400 bg-red-500/10 border-red-500/20' },
-  reembolsado: { label: 'Reembolsado', cls: 'text-muted-foreground bg-white/5 border-border' },
+  reembolsado: { label: 'Reembolsado', cls: 'text-muted-foreground bg-foreground/5 border-border' },
 };
 const METODO_LABEL: Record<string, string> = {
   efectivo: 'Efectivo', wompi_card: 'Tarjeta', wompi_nequi: 'Nequi', wompi_pse: 'PSE',
@@ -86,12 +86,12 @@ function CashPaymentModal({ userId, userName, open, onClose, onSuccess }: {
   if (!open) return null;
   const formatted = amount ? Number(amount).toLocaleString('es-CO') : '';
   return createPortal(
-    <div className="fixed inset-0 z-300 bg-black/60 flex items-end" onClick={onClose}>
+    <div className="fixed inset-0 z-300 bg-scrim flex items-end" onClick={onClose}>
       <motion.div
         initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
         transition={{ type: 'spring', damping: 28, stiffness: 300 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full rounded-t-2xl bg-[#1A1A1A] border-t border-border p-6 space-y-4"
+        className="w-full rounded-t-2xl glass-panel border-t border-border p-6 space-y-4"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 24px)' }}
       >
         <div>
@@ -131,12 +131,12 @@ function PlanModal({ userId, userName, onClose }: { userId: string; userName: st
   });
   const planes = ficha.data?.planesActivos ?? [];
   return createPortal(
-    <div className="fixed inset-0 z-300 bg-black/60 flex items-end" onClick={onClose}>
+    <div className="fixed inset-0 z-300 bg-scrim flex items-end" onClick={onClose}>
       <motion.div
         initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
         transition={{ type: 'spring', damping: 28, stiffness: 300 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full rounded-t-2xl bg-[#1A1A1A] border-t border-border p-6 space-y-4 max-h-[80vh] overflow-y-auto"
+        className="w-full rounded-t-2xl glass-panel border-t border-border p-6 space-y-4 max-h-[80vh] overflow-y-auto"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 24px)' }}
       >
         <div>
@@ -144,7 +144,7 @@ function PlanModal({ userId, userName, onClose }: { userId: string; userName: st
           <p className="text-sm text-muted-foreground">{userName}</p>
         </div>
         {ficha.isLoading ? (
-          <div className="space-y-2">{[0, 1].map((i) => <div key={i} className="h-24 rounded-xl bg-white/5 animate-pulse" />)}</div>
+          <div className="space-y-2">{[0, 1].map((i) => <div key={i} className="h-24 rounded-xl bg-foreground/5 animate-pulse" />)}</div>
         ) : planes.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">Sin plan activo.</p>
         ) : (
@@ -250,7 +250,7 @@ function SessionDetail({ session, onBack }: { session: SessionRow; onBack: () =>
           {(att.data?.attendees ?? []).map((a) => (
             <motion.div key={a.bookingId} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
               <Card className="flex items-center gap-3">
-                <div className="size-10 rounded-full bg-white/10 grid place-items-center text-sm font-bold shrink-0">
+                <div className="size-10 rounded-full bg-foreground/10 grid place-items-center text-sm font-bold shrink-0">
                   {a.avatarUrl
                     ? <img src={a.avatarUrl} alt={a.nombre} className="size-10 rounded-full object-cover" />
                     : a.nombre.split(' ').map((s) => s[0]).slice(0, 2).join('')
@@ -369,7 +369,7 @@ function UserFicha({ userId, onBack }: { userId: string; onBack: () => void }) {
           <div className="grid grid-cols-3 gap-3">
             <Card className="flex flex-col items-center text-center py-3">
               <svg viewBox="0 0 68 68" className="-rotate-90 size-16">
-                <circle cx="34" cy="34" r="30" stroke="rgba(255,255,255,0.08)" strokeWidth="6" fill="none" />
+                <circle cx="34" cy="34" r="30" stroke="rgba(11,27,43,0.08)" strokeWidth="6" fill="none" />
                 <motion.circle
                   cx="34" cy="34" r="30" stroke="#3DC4DB" strokeWidth="6" strokeLinecap="round" fill="none"
                   strokeDasharray={circumference}
@@ -426,7 +426,7 @@ function UserFicha({ userId, onBack }: { userId: string; onBack: () => void }) {
               </button>
             </div>
             {paymentsQ.isLoading ? (
-              <div className="space-y-2">{[0, 1].map((i) => <div key={i} className="h-12 rounded-xl bg-white/5 animate-pulse" />)}</div>
+              <div className="space-y-2">{[0, 1].map((i) => <div key={i} className="h-12 rounded-xl bg-foreground/5 animate-pulse" />)}</div>
             ) : pagos.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-4">Sin pagos registrados.</p>
             ) : (
@@ -434,7 +434,7 @@ function UserFicha({ userId, onBack }: { userId: string; onBack: () => void }) {
                 {pagos.map((p) => {
                   const est = PAGO_ESTADO[p.estado] ?? PAGO_ESTADO.pendiente;
                   return (
-                    <div key={p.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-white/5">
+                    <div key={p.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-foreground/5">
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold">{formatCop(p.monto)}</p>
                         {p.planNombre && (
@@ -510,8 +510,8 @@ function TodayTab() {
     <div className="space-y-3">
       {sessions.isLoading && [0, 1, 2].map((i) => (
         <div key={i} className="rounded-2xl bg-card border border-border p-5 animate-pulse flex gap-3">
-          <div className="w-1 h-10 rounded-full bg-white/10" />
-          <div className="flex-1 space-y-2"><div className="h-4 w-32 bg-white/10 rounded" /><div className="h-3 w-20 bg-white/10 rounded" /></div>
+          <div className="w-1 h-10 rounded-full bg-foreground/10" />
+          <div className="flex-1 space-y-2"><div className="h-4 w-32 bg-foreground/10 rounded" /><div className="h-3 w-20 bg-foreground/10 rounded" /></div>
         </div>
       ))}
       {sessions.data?.sessions.length === 0 && (
@@ -534,7 +534,7 @@ function TodayTab() {
               type="button"
               onClick={() => setAbiertas((a) => ({ ...a, [j.key]: !abierta }))}
               aria-expanded={abierta}
-              className="w-full flex items-center gap-3 px-4 py-3 bg-card text-left hover:bg-white/5 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-3 bg-card text-left hover:bg-foreground/5 transition-colors"
             >
               <j.icon className="size-5 text-primary shrink-0" />
               <div className="flex-1 min-w-0">
@@ -649,7 +649,7 @@ function WeekTab() {
                 {days.map((d) => {
                   const list = cellMap.get(`${d.iso}|${hour}`) ?? [];
                   return (
-                    <div key={d.iso} className="space-y-1 min-h-[56px] bg-white/1.5 border border-white/5 rounded-md p-1">
+                    <div key={d.iso} className="space-y-1 min-h-[56px] bg-foreground/1.5 border border-foreground/5 rounded-md p-1">
                       {list.map((s) => {
                         const full = s.ocupados >= s.capacidadMax;
                         const color = s.trainingColor || '#3DC4DB';
@@ -706,7 +706,7 @@ function AlumnosTab() {
         {users.data?.users.map((u) => (
           <button key={u.id} onClick={() => setSelectedUser(u.id)} className="w-full text-left">
             <Card className="flex items-center gap-3 hover:border-primary transition cursor-pointer">
-              <div className="size-10 rounded-full bg-white/10 grid place-items-center text-sm font-bold shrink-0">
+              <div className="size-10 rounded-full bg-foreground/10 grid place-items-center text-sm font-bold shrink-0">
                 {u.avatarUrl
                   ? <img src={u.avatarUrl} alt={u.nombre} className="size-10 rounded-full object-cover" />
                   : u.nombre.split(' ').map((s) => s[0]).slice(0, 2).join('')
