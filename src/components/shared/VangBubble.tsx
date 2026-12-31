@@ -20,7 +20,8 @@ const SUGGESTIONS = {
   admin: [
     '¿Quién está reservado hoy?',
     '¿Quién tiene pagos pendientes?',
-    'Analiza las finanzas de los últimos 6 meses',
+    'Analiza las finanzas de este mes',
+    'Arma el informe financiero en Excel',
     'Resérvale una clase a un usuario',
     '¿Qué planes vencen esta semana?',
     '¿Quién lleva un mes sin venir?',
@@ -40,6 +41,7 @@ const TOOL_LABELS: Record<string, string> = {
   pagos_estado: 'Revisando pagos…',
   resumen_financiero: 'Calculando finanzas…',
   finanzas_por_mes: 'Calculando finanzas…',
+  informe_financiero: 'Armando el informe financiero…',
   deudores: 'Revisando deudores…',
   preparar_notificacion: 'Preparando notificación…',
   enviar_notificacion: 'Enviando notificación…',
@@ -54,14 +56,30 @@ const TOOL_LABELS: Record<string, string> = {
   cancelar_reserva: 'Gestionando la cancelación…',
   aprobar_pago: 'Procesando el pago…',
   rechazar_comprobante: 'Procesando el comprobante…',
-  modo_analisis: 'Analizando a fondo, dame un momento…',
+  modo_analisis: 'Analizando, dame un momento…',
 };
 
-// Render markdown ligero: **negrita** + viñetas + saltos de línea.
+// Render markdown ligero: **negrita**, [enlaces](url), viñetas y saltos de línea.
 function renderInline(s: string) {
-  return s.split(/(\*\*[^*]+\*\*)/g).map((p, i) =>
-    p.startsWith('**') && p.endsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : <span key={i}>{p}</span>,
-  );
+  return s.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g).map((p, i) => {
+    if (p.startsWith('**') && p.endsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>;
+    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(p);
+    // Solo enlaces internos de la app o https (nada de javascript: u otros esquemas)
+    if (link && (link[2].startsWith('/') || link[2].startsWith('https://'))) {
+      const interno = link[2].startsWith('/');
+      return (
+        <a
+          key={i}
+          href={link[2]}
+          {...(interno ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+          className="inline-flex items-center gap-1 mt-1 px-3 h-8 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity"
+        >
+          {link[1]}
+        </a>
+      );
+    }
+    return <span key={i}>{p}</span>;
+  });
 }
 function RichText({ text }: { text: string }) {
   return (
@@ -69,6 +87,9 @@ function RichText({ text }: { text: string }) {
       {text.split('\n').map((line, i) => {
         const t = line.trim();
         if (!t) return <div key={i} className="h-1.5" />;
+        // Si el modelo manda un título con #, se muestra como subtítulo en negrita
+        const titulo = /^#{1,6}\s+(.+)$/.exec(t);
+        if (titulo) return <p key={i} className="font-semibold">{renderInline(titulo[1].replace(/\*\*/g, ''))}</p>;
         const bullet = /^[-*•]\s+/.test(t);
         const numbered = /^\d+\.\s+/.test(t);
         const content = bullet ? t.replace(/^[-*•]\s+/, '') : t;

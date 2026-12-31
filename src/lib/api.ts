@@ -82,7 +82,13 @@ async function requestForm<T>(path: string, form: FormData, _retry = false): Pro
   return data as T;
 }
 
-async function request<T>(method: string, path: string, body?: Json, _retry = false): Promise<T> {
+/** Opciones por llamada: tope de tiempo y reintentos (por defecto 10 s y 2 reintentos en GET). */
+export interface RequestOpts {
+  timeoutMs?: number;
+  retries?: number;
+}
+
+async function request<T>(method: string, path: string, body?: Json, _retry = false, opts: RequestOpts = {}): Promise<T> {
   const url = `${apiBase()}${path}`;
   const options: RequestInit = {
     method,
@@ -91,15 +97,16 @@ async function request<T>(method: string, path: string, body?: Json, _retry = fa
     body: body !== undefined ? JSON.stringify(body) : undefined,
   };
   const canRetry = method === 'GET'; // solo reintentar peticiones idempotentes
+  const maxRetries = opts.retries ?? MAX_RETRIES;
 
   let res: Response;
   let attempt = 0;
   for (;;) {
     try {
-      res = await fetchWithTimeout(url, options);
+      res = await fetchWithTimeout(url, options, opts.timeoutMs);
     } catch {
       // timeout o fallo de red
-      if (canRetry && attempt < MAX_RETRIES) {
+      if (canRetry && attempt < maxRetries) {
         attempt++;
         await sleep(300 * attempt);
         continue;
@@ -107,7 +114,7 @@ async function request<T>(method: string, path: string, body?: Json, _retry = fa
       throw new ApiError(0, 'No se pudo conectar con el servidor. Revisa tu conexión.', null);
     }
     // 5xx transitorio (cold start de serverless, etc.)
-    if (res.status >= 500 && canRetry && attempt < MAX_RETRIES) {
+    if (res.status >= 500 && canRetry && attempt < maxRetries) {
       attempt++;
       await sleep(300 * attempt);
       continue;
@@ -118,15 +125,33 @@ async function request<T>(method: string, path: string, body?: Json, _retry = fa
   const data = parseBody(await res.text());
   if (!res.ok) {
     if (res.status === 401 && !_retry && path !== '/auth/refresh' && path !== '/auth/login') {
-      if (await refreshOnce()) return request<T>(method, path, body, true);
+      if (await refreshOnce()) return request<T>(method, path, body, true, opts);
     }
     throw new ApiError(res.status, data?.error ?? res.statusText, data);
   }
   return data as T;
 }
 
+/** Descarga un archivo (con la sesión del usuario) y lo devuelve como Blob. */
+async function download(path: string, timeoutMs = 45_000, _retry = false): Promise<Blob> {
+  let res: Response;
+  try {
+    res = await fetchWithTimeout(`${apiBase()}${path}`, { method: 'GET', credentials: 'include' }, timeoutMs);
+  } catch {
+    throw new ApiError(0, 'No se pudo conectar con el servidor. Revisa tu conexión.', null);
+  }
+  if (!res.ok) {
+    if (res.status === 401 && !_retry) {
+      if (await refreshOnce()) return download(path, timeoutMs, true);
+    }
+    throw new ApiError(res.status, res.statusText, null);
+  }
+  return res.blob();
+}
+
 export const api = {
-  get: <T>(path: string) => request<T>('GET', path),
+  get: <T>(path: string, opts?: RequestOpts) => request<T>('GET', path, undefined, false, opts),
+  download,
   post: <T>(path: string, body?: Json) => request<T>('POST', path, body),
   postForm: <T>(path: string, form: FormData) => requestForm<T>(path, form),
   patch: <T>(path: string, body?: Json) => request<T>('PATCH', path, body),

@@ -756,7 +756,7 @@ export function AdminDashboard() {
           </button>
         </div>
 
-        {/* Recordatorio: clientes que llevan 2 meses o más sin asistir */}
+        {/* Recordatorio: clientes sin plan al día (nunca tomaron, ya no tienen o dejaron de pagar) */}
         <button
           onClick={() => setShowInactivos(true)}
           className="w-full rounded-2xl bg-violet-500/10 border border-violet-500/20 p-4 flex items-center gap-3 text-left hover:bg-violet-500/15 transition-colors"
@@ -764,7 +764,7 @@ export function AdminDashboard() {
           <UserX className="size-5 text-violet-400 shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-violet-300 leading-tight">Usuarios inactivos</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">2 meses o más sin asistir. Escríbeles para que vuelvan.</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">Sin plan o dejaron de pagar. Escríbeles para que vuelvan.</p>
           </div>
           <span className="text-xl font-bold text-violet-300 tabular-nums shrink-0">{inactivosQ.data?.total ?? '—'}</span>
         </button>

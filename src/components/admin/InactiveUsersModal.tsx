@@ -4,6 +4,7 @@ import { format, parseISO, formatDistanceToNowStrict } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { X, Search, MessageCircle, ChevronRight } from 'lucide-react';
 import { api } from '@/lib/api';
+import { formatCop } from '@/lib/utils';
 
 export interface Inactivo {
   id: string;
@@ -13,16 +14,20 @@ export interface Inactivo {
   esMenor: boolean;
   cuentaActiva: boolean;
   inscrito: string;
+  /** Por qué está en la lista: nunca tomó plan, ya no tiene plan o dejó de pagar. */
+  motivo: 'nunca_plan' | 'sin_plan' | 'dejo_de_pagar';
+  /** Desde cuándo: inscripción, fin del último plan o cobro más viejo sin pagar. */
+  desde: string;
   ultimaAsistencia: string | null;
   totalAsistencias: number;
-  inactivoDesde: string;
+  planesTomados: number;
   planVigente: { nombre: string; fechaFin: string } | null;
-  ultimoPlan: { nombre: string; fechaFin: string } | null;
+  ultimoPlan: { nombre: string; fechaFin: string; estado: string } | null;
+  deuda: { saldoCop: number; cobros: number; desde: string | null } | null;
   acudiente: { nombre: string; telefono: string | null } | null;
 }
 export interface InactivosResp {
-  meses: number;
-  corte: string;
+  diasMora: number;
   total: number;
   inactivos: Inactivo[];
 }
@@ -48,7 +53,7 @@ function waLink(tel: string | null | undefined) {
   return null;
 }
 
-type Filtro = 'todos' | 'con_plan' | 'sin_plan' | 'desactivados';
+type Filtro = 'todos' | 'sin_plan' | 'nunca_plan' | 'dejo_de_pagar';
 
 export function InactiveUsersModal({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('');
@@ -58,15 +63,15 @@ export function InactiveUsersModal({ onClose }: { onClose: () => void }) {
 
   const grupos: Record<Filtro, Inactivo[]> = {
     todos,
-    con_plan: todos.filter((u) => u.planVigente),
-    sin_plan: todos.filter((u) => !u.planVigente && u.cuentaActiva),
-    desactivados: todos.filter((u) => !u.cuentaActiva),
+    sin_plan: todos.filter((u) => u.motivo === 'sin_plan'),
+    nunca_plan: todos.filter((u) => u.motivo === 'nunca_plan'),
+    dejo_de_pagar: todos.filter((u) => u.motivo === 'dejo_de_pagar'),
   };
   const filtros: { key: Filtro; label: string }[] = [
     { key: 'todos', label: 'Todos' },
-    { key: 'con_plan', label: 'Con plan vigente' },
-    { key: 'sin_plan', label: 'Sin plan' },
-    { key: 'desactivados', label: 'Cuenta desactivada' },
+    { key: 'sin_plan', label: 'Ya no tiene plan' },
+    { key: 'nunca_plan', label: 'Nunca tomó plan' },
+    { key: 'dejo_de_pagar', label: 'Dejó de pagar' },
   ];
   const termino = q.trim().toLowerCase();
   const lista = termino ? grupos[filtro].filter((u) => u.nombre.toLowerCase().includes(termino)) : grupos[filtro];
@@ -86,7 +91,7 @@ export function InactiveUsersModal({ onClose }: { onClose: () => void }) {
       <div className="flex-1 overflow-y-auto px-4 py-4" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
         <div className="space-y-3 max-w-2xl mx-auto">
           <p className="text-xs text-muted-foreground">
-            Clientes que llevan {data?.meses ?? 2} meses o más sin asistir. Escríbeles para saber cómo están o envíales una promoción para que vuelvan.
+            Clientes sin plan al día: los que nunca tomaron un plan, los que ya no tienen plan y los que dejaron de pagar (deben un cobro de hace {data?.diasMora ?? 30} días o más). Escríbeles para saber cómo están o envíales una promoción para que vuelvan.
           </p>
 
           <div className="flex items-center gap-2 h-11 px-3 rounded-xl bg-card border border-border">
@@ -119,7 +124,7 @@ export function InactiveUsersModal({ onClose }: { onClose: () => void }) {
             <p className="text-sm text-muted-foreground text-center py-8">No se pudo cargar la lista.</p>
           ) : lista.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">
-              {todos.length === 0 ? 'Nadie lleva tanto tiempo sin asistir.' : 'No hay usuarios con ese filtro.'}
+              {todos.length === 0 ? 'Todos tus clientes tienen plan y están al día.' : 'No hay usuarios con ese filtro.'}
             </p>
           ) : (
             lista.map((u) => {
@@ -135,26 +140,34 @@ export function InactiveUsersModal({ onClose }: { onClose: () => void }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold truncate capitalize group-hover:text-primary transition-colors">{u.nombre.toLowerCase()}</p>
                       <p className="text-xs text-muted-foreground">
-                        {u.ultimaAsistencia
-                          ? <>Última asistencia: {fDia(u.ultimaAsistencia)}</>
-                          : <>Nunca ha asistido · inscrito el {fDia(u.inscrito)}</>}
+                        {u.motivo === 'nunca_plan'
+                          ? <>Nunca ha tomado un plan · inscrito el {fDia(u.inscrito)}</>
+                          : u.motivo === 'sin_plan'
+                            ? <>{u.ultimoPlan?.estado === 'cancelado' ? 'Plan cancelado' : 'Su plan venció'} · {u.ultimoPlan?.nombre}</>
+                            : <>Debe {formatCop(u.deuda?.saldoCop ?? 0)} en {u.deuda?.cobros ?? 0} cobro{u.deuda?.cobros === 1 ? '' : 's'}</>}
                       </p>
                     </div>
                     <ChevronRight className="size-4 text-muted-foreground shrink-0" />
                   </a>
 
                   <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                    <span className={`${CHIP} bg-amber-500/10 text-amber-400 border-amber-500/20`}>Hace {hace(u.inactivoDesde)}</span>
-                    {u.totalAsistencias > 0 && (
-                      <span className={`${CHIP} border-border text-muted-foreground`}>{u.totalAsistencias} asistencia{u.totalAsistencias === 1 ? '' : 's'}</span>
-                    )}
-                    {u.planVigente ? (
-                      <span className={`${CHIP} bg-green-500/10 text-green-400 border-green-500/20`}>Plan vigente: {u.planVigente.nombre}</span>
-                    ) : u.ultimoPlan ? (
-                      <span className={`${CHIP} border-border text-muted-foreground`}>Último plan: {u.ultimoPlan.nombre}</span>
+                    {u.motivo === 'dejo_de_pagar' ? (
+                      <span className={`${CHIP} bg-red-500/10 text-red-400 border-red-500/20`}>Sin pagar hace {hace(u.desde)}</span>
                     ) : (
-                      <span className={`${CHIP} border-border text-muted-foreground`}>Nunca tuvo plan</span>
+                      <span className={`${CHIP} bg-amber-500/10 text-amber-400 border-amber-500/20`}>Sin plan hace {hace(u.desde)}</span>
                     )}
+                    {u.motivo === 'dejo_de_pagar' && u.planVigente && (
+                      <span className={`${CHIP} border-border text-muted-foreground`}>Plan: {u.planVigente.nombre}</span>
+                    )}
+                    {u.motivo !== 'dejo_de_pagar' && u.deuda && (
+                      <span className={`${CHIP} bg-red-500/10 text-red-400 border-red-500/20`}>Debe {formatCop(u.deuda.saldoCop)}</span>
+                    )}
+                    {u.planesTomados > 1 && (
+                      <span className={`${CHIP} border-border text-muted-foreground`}>{u.planesTomados} planes tomados</span>
+                    )}
+                    <span className={`${CHIP} border-border text-muted-foreground`}>
+                      {u.ultimaAsistencia ? <>Última clase: {fDia(u.ultimaAsistencia)}</> : 'Nunca ha asistido'}
+                    </span>
                     {u.esMenor && <span className={`${CHIP} bg-pink-500/10 text-pink-400 border-pink-500/20`}>Menor</span>}
                     {!u.cuentaActiva && <span className={`${CHIP} border-border text-muted-foreground`}>Cuenta desactivada</span>}
                   </div>
