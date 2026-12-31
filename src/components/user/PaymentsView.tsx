@@ -23,7 +23,8 @@ interface PayRow {
 }
 
 interface PlanResp {
-  plan: null | { id: string; planNombre: string; precioCopAplicado: number; fechaFin: string };
+  // precioRenovacion = tarifa del siguiente periodo (puede diferir de lo pagado este mes si cambió la tarifa)
+  plan: null | { id: string; planNombre: string; precioCopAplicado: number; precioRenovacion?: number; fechaFin: string };
 }
 
 interface Cuenta {
@@ -290,7 +291,7 @@ export function PaymentsView() {
   function pagarRenovacion() {
     if (!planActual) return;
     setModal({
-      monto: planActual.precioCopAplicado,
+      monto: planActual.precioRenovacion ?? planActual.precioCopAplicado,
       descripcion: `Renovación · ${planActual.planNombre}`,
       enviar: async (metodo, comprobanteUrl) => {
         await api.post('/plans/me/renovar', { metodo, comprobanteUrl, userPlanId: planActual.id });
@@ -329,7 +330,7 @@ export function PaymentsView() {
             Paga el siguiente mes para no perder tu cupo.
           </p>
           <Button className="mt-3 w-full" onClick={pagarRenovacion}>
-            Pagar siguiente mes — {formatCop(planActual!.precioCopAplicado)}
+            Pagar siguiente mes — {formatCop(planActual!.precioRenovacion ?? planActual!.precioCopAplicado)}
           </Button>
         </Card>
       )}

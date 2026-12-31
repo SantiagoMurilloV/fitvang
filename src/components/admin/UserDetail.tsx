@@ -49,6 +49,7 @@ interface PlanActivo {
   trainingColor: string;
   modalidad: string;
   precioCopAplicado: number;
+  precioEspecial?: boolean;
   fechaInicio: string;
   fechaFin: string;
   estado: string;
@@ -59,6 +60,7 @@ interface PlanType {
   id: string;
   nombre: string;
   precioBaseCop: number;
+  precioProximo?: { precio: number; desde: string } | null;
   trainingNombre: string;
   trainingColor: string;
 }
@@ -367,6 +369,20 @@ function AssignPlanPanel({ userId, onAssigned }: { userId: string; onAssigned: (
 
   const plans = (data?.planTypes ?? []).filter((p: any) => p.activo !== false);
 
+  // Precio de catálogo para la fecha de inicio elegida: si el plan arranca
+  // cuando ya rige una tarifa programada (p. ej. 2027), se sugiere esa.
+  function precioPara(p: PlanType, inicio: string) {
+    if (p.precioProximo && inicio && inicio >= p.precioProximo.desde) return p.precioProximo.precio;
+    return p.precioBaseCop;
+  }
+  function cambiarFechaInicio(v: string) {
+    const sel = plans.find((p) => p.id === selectedId);
+    const sugeridoAntes = sel ? precioPara(sel, fechaInicio) : null;
+    setFechaInicio(v);
+    // Solo se reemplaza el precio si el admin no lo había cambiado a mano
+    if (sel && (precio === '' || Number(precio) === sugeridoAntes)) setPrecio(String(precioPara(sel, v)));
+  }
+
   const assign = useMutation({
     mutationFn: () => api.post('/plans/assign', {
       userId,
@@ -410,7 +426,7 @@ function AssignPlanPanel({ userId, onAssigned }: { userId: string; onAssigned: (
                 {plans.map((p) => (
                   <button
                     key={p.id}
-                    onClick={() => { setSelectedId(p.id); setPrecio(String(p.precioBaseCop)); }}
+                    onClick={() => { setSelectedId(p.id); setPrecio(String(precioPara(p, fechaInicio))); }}
                     className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
                       selectedId === p.id ? 'border-primary bg-primary/10' : 'border-border bg-white/3 hover:bg-white/5'
                     }`}
@@ -418,7 +434,10 @@ function AssignPlanPanel({ userId, onAssigned }: { userId: string; onAssigned: (
                     <div className="size-2.5 rounded-full shrink-0" style={{ backgroundColor: p.trainingColor || '#3DC4DB' }} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold truncate">{p.nombre}</p>
-                      <p className="text-xs text-muted-foreground">{p.trainingNombre} · {formatCop(p.precioBaseCop)}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {p.trainingNombre} · {formatCop(p.precioBaseCop)}
+                        {p.precioProximo && <span className="text-primary"> · desde {p.precioProximo.desde.slice(8, 10)}/{p.precioProximo.desde.slice(5, 7)}/{p.precioProximo.desde.slice(0, 4)}: {formatCop(p.precioProximo.precio)}</span>}
+                      </p>
                     </div>
                     {selectedId === p.id && <Check size={14} className="text-primary shrink-0" />}
                   </button>
@@ -441,7 +460,7 @@ function AssignPlanPanel({ userId, onAssigned }: { userId: string; onAssigned: (
                     <input
                       type="date"
                       value={fechaInicio}
-                      onChange={(e) => setFechaInicio(e.target.value)}
+                      onChange={(e) => cambiarFechaInicio(e.target.value)}
                       className="mt-1 w-full h-10 px-3 rounded-xl bg-background border border-border focus:border-primary focus:outline-none text-sm"
                     />
                     <p className="text-[10px] text-muted-foreground mt-0.5">Si lo dejas vacío, empieza hoy.</p>
@@ -527,7 +546,17 @@ function PlanRow({ plan, onChanged }: { plan: PlanActivo; onChanged: () => void 
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm truncate">{plan.planNombre}</p>
           <p className="text-xs text-muted-foreground">{plan.trainingNombre} · {plan.modalidad}</p>
-          <p className="text-xs font-semibold text-primary mt-0.5">{formatCop(plan.precioCopAplicado)}</p>
+          <p className="text-xs font-semibold text-primary mt-0.5">
+            {formatCop(plan.precioCopAplicado)}
+            {plan.precioEspecial && (
+              <span
+                className="ml-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded-full border bg-amber-500/10 text-amber-400 border-amber-500/20"
+                title="Precio distinto al de catálogo: se conserva al renovar, aunque cambien las tarifas"
+              >
+                Precio especial
+              </span>
+            )}
+          </p>
         </div>
         <button
           onClick={confirmDelete}

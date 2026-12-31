@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { Pencil, Trash2, X, Plus } from 'lucide-react';
-import { api } from '@/lib/api';
+import { Pencil, Trash2, X, Plus, CalendarClock } from 'lucide-react';
+import { format, parseISO, addMonths, startOfMonth } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { api, ApiError } from '@/lib/api';
 import { useUiAction } from '@/lib/ui-actions';
 import { Card, StatCard } from '@/components/shared/Card';
 import { Button } from '@/components/shared/Button';
@@ -30,6 +32,16 @@ interface PlanType {
   activo: boolean;
   duracionDias?: number;
   descripcion?: string;
+  // Precios con vigencia: precioBaseCop es el vigente hoy
+  precioVigenteDesde?: string | null;
+  precioProximo?: { precio: number; desde: string } | null;
+}
+
+interface PrecioHist {
+  id: string;
+  precioCop: number;
+  vigenteDesde: string;
+  creadoPor: string | null;
 }
 
 /* ─── Helpers ────────────────────────────────────────────────────────── */
@@ -46,6 +58,167 @@ const MODALIDAD_LABEL: Record<PlanType['modalidad'], string> = {
   pareja: 'Pareja',
   amigos: 'Amigos',
 };
+
+const hoyLocal = () => format(new Date(), 'yyyy-MM-dd');
+const fmtFecha = (d: string) => format(parseISO(d), "d 'de' MMM yyyy", { locale: es });
+const INPUT = 'mt-1 w-full h-11 px-4 rounded-xl bg-background border border-border focus:border-primary focus:outline-none text-sm';
+
+/* ─── Historial de precios de un plan (dentro del modal de edición) ──── */
+function PriceHistory({ planId, onChanged }: { planId: string; onChanged: () => void }) {
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({
+    queryKey: ['plan-precios', planId],
+    queryFn: () => api.get<{ precios: PrecioHist[]; hoy: string }>(`/plans/types/${planId}/precios`),
+  });
+  const quitar = useMutation({
+    mutationFn: (priceId: string) => api.delete(`/plans/types/${planId}/precios/${priceId}`),
+    onSuccess: () => {
+      toast.success('Precio programado eliminado');
+      qc.invalidateQueries({ queryKey: ['plan-precios', planId] });
+      onChanged();
+    },
+    onError: () => toast.error('No se pudo quitar ese precio'),
+  });
+
+  const precios = data?.precios ?? [];
+  const hoy = data?.hoy ?? hoyLocal();
+  // El vigente es el más reciente con fecha <= hoy (la lista viene de más nuevo a más viejo)
+  const vigenteId = precios.find((p) => p.vigenteDesde <= hoy)?.id ?? precios[precios.length - 1]?.id;
+
+  if (isLoading) return <div className="h-12 rounded-xl bg-background animate-pulse" />;
+  if (!precios.length) return null;
+
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground mb-1.5">Historial de precios</p>
+      <div className="rounded-xl border border-border divide-y divide-border overflow-hidden">
+        {precios.map((p) => {
+          const futuro = p.vigenteDesde > hoy;
+          const vigente = p.id === vigenteId;
+          return (
+            <div key={p.id} className="flex items-center gap-2 px-3 py-2 text-sm bg-background">
+              <span className="font-semibold tabular-nums">{formatCop(p.precioCop)}</span>
+              <span className="text-xs text-muted-foreground">desde {fmtFecha(p.vigenteDesde)}</span>
+              <span className="ml-auto flex items-center gap-1.5">
+                {futuro && <span className="text-[10px] px-2 py-0.5 rounded-full border bg-amber-500/10 text-amber-400 border-amber-500/20">Programado</span>}
+                {vigente && <span className="text-[10px] px-2 py-0.5 rounded-full border bg-green-500/10 text-green-400 border-green-500/20">Vigente</span>}
+                {!futuro && !vigente && <span className="text-[10px] text-muted-foreground">Anterior</span>}
+                {futuro && precios.length > 1 && (
+                  <button
+                    type="button"
+                    title="Quitar precio programado"
+                    onClick={() => quitar.mutate(p.id)}
+                    disabled={quitar.isPending}
+                    className="size-6 rounded-md text-red-400/70 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center disabled:opacity-50"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                )}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Programar cambio de precios (varios planes, una fecha) ─────────── */
+function TarifasModal({ plans, onClose, onSuccess }: { plans: PlanType[]; onClose: () => void; onSuccess: () => void }) {
+  const hoy = hoyLocal();
+  // Por defecto: el día 1 del mes siguiente (p. ej. 1 de enero para las tarifas del año nuevo)
+  const [fecha, setFecha] = useState(format(startOfMonth(addMonths(new Date(), 1)), 'yyyy-MM-dd'));
+  const activos = plans.filter((p) => p.activo);
+  // Si ya había un precio programado para esa misma fecha, se precarga para poder corregirlo
+  const [nuevos, setNuevos] = useState<Record<string, string>>(() =>
+    Object.fromEntries(activos.filter((p) => p.precioProximo).map((p) => [p.id, String(p.precioProximo!.precio)])),
+  );
+
+  const cambios = activos
+    .map((p) => ({ planTypeId: p.id, precioCop: Number(nuevos[p.id] ?? 0), actual: p.precioBaseCop, prog: p.precioProximo }))
+    .filter((c) => c.precioCop > 0 && !(c.precioCop === c.actual && !c.prog));
+  const fechaValida = !!fecha && fecha >= hoy;
+
+  const save = useMutation({
+    mutationFn: () => api.post('/plans/precios/programar', {
+      vigenteDesde: fecha,
+      precios: cambios.map(({ planTypeId, precioCop }) => ({ planTypeId, precioCop })),
+    }),
+    onSuccess: () => {
+      toast.success(fecha === hoy
+        ? `Precios actualizados (${cambios.length})`
+        : `${cambios.length} precio${cambios.length === 1 ? '' : 's'} programado${cambios.length === 1 ? '' : 's'} desde el ${fmtFecha(fecha)}`);
+      onSuccess();
+    },
+    onError: () => toast.error('No se pudieron programar los precios'),
+  });
+
+  const grupos = activos.reduce<Record<string, PlanType[]>>((acc, p) => {
+    (acc[p.trainingNombre] ??= []).push(p);
+    return acc;
+  }, {});
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center" onClick={onClose}>
+      <div className="w-full max-w-lg bg-card border-t md:border border-border md:rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold">Cambio de precios</h2>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X size={18} /></button>
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          Los precios nuevos empiezan a regir en la fecha que elijas. Los pagos ya registrados y los periodos ya cobrados
+          no cambian: quien pagó con la tarifa anterior no queda debiendo nada.
+        </p>
+
+        <div>
+          <label className="text-xs text-muted-foreground">Rigen desde</label>
+          <input type="date" value={fecha} min={hoy} onChange={(e) => setFecha(e.target.value)} className={INPUT} />
+          {!fechaValida && <p className="text-xs text-red-400 mt-1">La fecha debe ser hoy o una fecha futura.</p>}
+        </div>
+
+        <div className="space-y-4">
+          {Object.entries(grupos).map(([training, gp]) => (
+            <div key={training}>
+              <div className="flex items-center gap-2 mb-2">
+                <div className="size-2 rounded-full" style={{ backgroundColor: gp[0].trainingColor || '#3DC4DB' }} />
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{training}</p>
+              </div>
+              <div className="space-y-2">
+                {gp.map((p) => (
+                  <div key={p.id} className="flex items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{p.nombre}</p>
+                      <p className="text-xs text-muted-foreground">Hoy: {formatCop(p.precioBaseCop)}</p>
+                    </div>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      placeholder="Sin cambio"
+                      value={nuevos[p.id] ?? ''}
+                      onChange={(e) => setNuevos({ ...nuevos, [p.id]: e.target.value })}
+                      className="w-32 h-10 px-3 rounded-xl bg-background border border-border focus:border-primary focus:outline-none text-sm text-right tabular-nums"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p className="text-xs text-muted-foreground">Deja vacío el plan que no cambia de precio.</p>
+
+        <div className="flex gap-2 pt-1">
+          <Button variant="outline" className="flex-1" onClick={onClose}>Cancelar</Button>
+          <Button className="flex-1" loading={save.isPending} disabled={!cambios.length || !fechaValida} onClick={() => save.mutate()}>
+            {cambios.length ? `Programar ${cambios.length} precio${cambios.length === 1 ? '' : 's'}` : 'Programar precios'}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ─── Plan Form Modal ────────────────────────────────────────────────── */
 function PlanFormModal({
@@ -70,27 +243,43 @@ function PlanFormModal({
     descripcion: plan?.descripcion ?? '',
     activo: plan?.activo ?? true,
   });
+  // Edición: el precio no se sobrescribe; se registra uno nuevo con fecha de vigencia
+  const hoy = hoyLocal();
+  const [nuevoPrecio, setNuevoPrecio] = useState('');
+  const [rigeDesde, setRigeDesde] = useState(hoy);
+  const cambiaPrecio = isEdit && Number(nuevoPrecio) > 0;
+  const fechaValida = !cambiaPrecio || (!!rigeDesde && rigeDesde >= hoy);
 
   const save = useMutation({
-    mutationFn: () => {
-      const body = {
+    mutationFn: async () => {
+      const base = {
         nombre: form.nombre,
         modalidad: form.modalidad,
-        precioBaseCop: Number(form.precioBaseCop),
         trainingTypeId: form.trainingTypeId,
         duracionDias: Number(form.duracionDias),
         descripcion: form.descripcion || undefined,
         activo: form.activo,
       };
-      return isEdit
-        ? api.patch(`/plans/types/${plan!.id}`, body)
-        : api.post('/plans/types', body);
+      if (!isEdit) return api.post('/plans/types', { ...base, precioBaseCop: Number(form.precioBaseCop) });
+      await api.patch(`/plans/types/${plan!.id}`, base);
+      if (cambiaPrecio) {
+        await api.post(`/plans/types/${plan!.id}/precios`, { precioCop: Number(nuevoPrecio), vigenteDesde: rigeDesde });
+      }
     },
     onSuccess: () => {
-      toast.success(isEdit ? 'Plan actualizado' : 'Plan creado');
+      toast.success(
+        !isEdit ? 'Plan creado'
+          : cambiaPrecio && rigeDesde > hoy ? `Plan actualizado. Nuevo precio desde el ${fmtFecha(rigeDesde)}`
+          : 'Plan actualizado',
+      );
+      qc.invalidateQueries({ queryKey: ['plan-precios'] });
       onSuccess();
     },
-    onError: () => toast.error('No se pudo guardar el plan'),
+    onError: (e) => toast.error(
+      e instanceof ApiError && e.status === 400
+        ? 'Revisa los datos: nombre (mínimo 2 letras), precio mayor a 0 y duración entre 1 y 365 días.'
+        : 'No se pudo guardar el plan',
+    ),
   });
 
   // Crear una categoría (tipo de entrenamiento) sin salir del form del plan.
@@ -177,11 +366,37 @@ function PlanFormModal({
           </div>
         </div>
 
-        <div>
-          <label className="text-xs text-muted-foreground">Precio (COP)</label>
-          <input type="number" value={form.precioBaseCop} onChange={(e) => setForm({ ...form, precioBaseCop: Number(e.target.value) })}
-            className="mt-1 w-full h-11 px-4 rounded-xl bg-background border border-border focus:border-primary focus:outline-none text-sm" />
-        </div>
+        {!isEdit ? (
+          <div>
+            <label className="text-xs text-muted-foreground">Precio (COP)</label>
+            <input type="number" value={form.precioBaseCop} onChange={(e) => setForm({ ...form, precioBaseCop: Number(e.target.value) })}
+              className={INPUT} />
+          </div>
+        ) : (
+          <div className="rounded-xl border border-border p-3 space-y-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-xs text-muted-foreground">Precio vigente</span>
+              <span className="text-base font-bold tabular-nums">{formatCop(plan!.precioBaseCop)}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-muted-foreground">Nuevo precio (COP)</label>
+                <input type="number" inputMode="numeric" min={0} placeholder="Sin cambio" value={nuevoPrecio}
+                  onChange={(e) => setNuevoPrecio(e.target.value)} className={INPUT} />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground">Rige desde</label>
+                <input type="date" min={hoy} value={rigeDesde} disabled={!cambiaPrecio}
+                  onChange={(e) => setRigeDesde(e.target.value)} className={`${INPUT} disabled:opacity-50`} />
+              </div>
+            </div>
+            {!fechaValida && <p className="text-xs text-red-400">La fecha debe ser hoy o una fecha futura.</p>}
+            <p className="text-xs text-muted-foreground">
+              Los pagos ya registrados no cambian. El precio nuevo aplica a asignaciones y renovaciones desde esa fecha.
+            </p>
+            <PriceHistory planId={plan!.id} onChanged={() => qc.invalidateQueries({ queryKey: ['plan-types'] })} />
+          </div>
+        )}
 
         <div>
           <div className="flex items-center justify-between">
@@ -215,7 +430,7 @@ function PlanFormModal({
 
         <div className="flex gap-2 pt-1">
           <Button variant="outline" className="flex-1" onClick={onClose}>Cancelar</Button>
-          <Button className="flex-1" loading={save.isPending} onClick={() => save.mutate()}>
+          <Button className="flex-1" loading={save.isPending} disabled={!fechaValida} onClick={() => save.mutate()}>
             {isEdit ? 'Guardar cambios' : 'Crear plan'}
           </Button>
         </div>
@@ -240,7 +455,7 @@ function PlanCard({ plan, trainingTypes, onEdit, onRefetch }: { plan: PlanType; 
   async function handleDelete() {
     const result = await Swal.fire({
       title: `¿Eliminar "${plan.nombre}"?`,
-      text: 'Esta acción no se puede deshacer.',
+      text: 'Si el plan ya tiene usuarios o pagos, se archiva y su historial se conserva. Si nunca se usó, se borra del todo.',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',
@@ -254,8 +469,10 @@ function PlanCard({ plan, trainingTypes, onEdit, onRefetch }: { plan: PlanType; 
     });
     if (!result.isConfirmed) return;
     try {
-      await api.delete(`/plans/types/${plan.id}`);
-      toast.success('Plan eliminado');
+      const r = await api.delete<{ eliminado?: boolean; archivado?: boolean; planesAsignados?: number }>(`/plans/types/${plan.id}`);
+      toast.success(r.archivado
+        ? `Plan archivado: ya no se puede asignar. Se conserva el historial de sus ${r.planesAsignados} asignaciones.`
+        : 'Plan eliminado');
       onRefetch();
     } catch {
       toast.error('No se pudo eliminar el plan');
@@ -288,6 +505,11 @@ function PlanCard({ plan, trainingTypes, onEdit, onRefetch }: { plan: PlanType; 
             <span className="text-[10px] text-muted-foreground border border-border rounded-full px-2 py-0.5">
               {formatCop(plan.precioBaseCop)}
             </span>
+            {plan.precioProximo && (
+              <span className="text-[10px] px-2 py-0.5 rounded-full border bg-amber-500/10 text-amber-400 border-amber-500/20">
+                {formatCop(plan.precioProximo.precio)} desde el {fmtFecha(plan.precioProximo.desde)}
+              </span>
+            )}
             {plan.duracionDias && (
               <span className="text-[10px] text-muted-foreground">{plan.duracionDias} días</span>
             )}
@@ -314,6 +536,8 @@ export function PlansAdmin() {
   const qc = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [editPlan, setEditPlan] = useState<PlanType | null>(null);
+  const [showTarifas, setShowTarifas] = useState(false);
+  const [verArchivados, setVerArchivados] = useState(false);
 
   useUiAction('crear-plan', () => { setEditPlan(null); setShowForm(true); });
 
@@ -330,8 +554,11 @@ export function PlansAdmin() {
   const trainingTypes = trainingData?.trainingTypes ?? [];
   const plans = data?.planTypes ?? [];
   const activeCount = plans.filter((p) => p.activo).length;
+  const archivados = plans.length - activeCount;
+  // Los planes archivados (eliminados con historial) no estorban la lista: se ven solo si se piden
+  const visibles = verArchivados ? plans : plans.filter((p) => p.activo);
 
-  const grouped = plans.reduce<Record<string, PlanType[]>>((acc, plan) => {
+  const grouped = visibles.reduce<Record<string, PlanType[]>>((acc, plan) => {
     const key = plan.trainingNombre || plan.trainingSlug;
     if (!acc[key]) acc[key] = [];
     acc[key].push(plan);
@@ -348,7 +575,23 @@ export function PlansAdmin() {
       {!isLoading && !isError && (
         <div className="grid grid-cols-2 gap-3">
           <StatCard label="Planes activos" value={activeCount} accent />
-          <StatCard label="Total planes" value={plans.length} />
+          <StatCard label="Archivados" value={archivados} />
+        </div>
+      )}
+
+      {!isLoading && !isError && !!plans.length && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setShowTarifas(true)}>
+            <CalendarClock size={14} className="mr-1.5" /> Cambio de precios
+          </Button>
+          {archivados > 0 && (
+            <button
+              onClick={() => setVerArchivados((v) => !v)}
+              className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 ml-auto"
+            >
+              {verArchivados ? 'Ocultar archivados' : `Ver archivados (${archivados})`}
+            </button>
+          )}
         </div>
       )}
 
@@ -384,6 +627,14 @@ export function PlansAdmin() {
             </motion.div>
           ))}
         </div>
+      )}
+
+      {showTarifas && (
+        <TarifasModal
+          plans={plans}
+          onClose={() => setShowTarifas(false)}
+          onSuccess={() => { setShowTarifas(false); refetch(); }}
+        />
       )}
 
       {showForm && (
