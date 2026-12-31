@@ -482,12 +482,12 @@ function UserFicha({ userId, onBack }: { userId: string; onBack: () => void }) {
 
 // ─── Tab: Hoy ─────────────────────────────────────────────────────────────────
 
-// Jornadas del día: las clases que empiezan antes del mediodía van en Mañana,
-// el resto en Tarde. Cada jornada es una sección desplegable.
+// Jornadas del día: las clases que empiezan antes del mediodía van en Clases AM,
+// el resto en Clases PM. Cada jornada es una sección desplegable.
 type Jornada = 'manana' | 'tarde';
 const JORNADAS: { key: Jornada; label: string; icon: typeof Sunrise }[] = [
-  { key: 'manana', label: 'Mañana', icon: Sunrise },
-  { key: 'tarde', label: 'Tarde', icon: Sunset },
+  { key: 'manana', label: 'Clases AM', icon: Sunrise },
+  { key: 'tarde', label: 'Clases PM', icon: Sunset },
 ];
 const jornadaDe = (horaInicio: string): Jornada => (Number(horaInicio.slice(0, 2)) < 12 ? 'manana' : 'tarde');
 
