@@ -15,6 +15,7 @@ import { useInlineEdit } from '@/lib/useInlineEdit';
 import { formatCop } from '@/lib/utils';
 import { Button } from '@/components/shared/Button';
 import { TermsDocModal } from '@/components/admin/TermsDocModal';
+import { UserHistory } from '@/components/admin/UserHistory';
 import Swal from 'sweetalert2';
 
 /* ─── Types ──────────────────────────────────────────────────────────── */
@@ -677,6 +678,12 @@ export function UserDetail({ userId, onClose }: { userId: string; onClose: () =>
     }
   }
 
+  // Asignar, renovar o desactivar un plan cambia también el historial
+  function refrescarPlanes() {
+    refetch();
+    qc.invalidateQueries({ queryKey: ['user-historial', userId] });
+  }
+
   const u = data?.user;
   const planes = data?.planesActivos ?? [];
   const initials = u?.nombre.split(' ').map((s: string) => s[0]).slice(0, 2).join('') ?? '?';
@@ -835,15 +842,18 @@ export function UserDetail({ userId, onClose }: { userId: string; onClose: () =>
                 {planes.length > 0 ? (
                   <div className="space-y-2">
                     {planes.map((plan) => (
-                      <PlanRow key={plan.id} plan={plan} onChanged={refetch} />
+                      <PlanRow key={plan.id} plan={plan} onChanged={refrescarPlanes} />
                     ))}
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground italic">Sin plan asignado</p>
                 )}
-                <AssignPlanPanel userId={userId} onAssigned={refetch} />
+                <AssignPlanPanel userId={userId} onAssigned={refrescarPlanes} />
               </div>
             )}
+
+            {/* Historial: asistencias, planes tomados y pagos */}
+            {u.rol === 'user' && (u.esMenor || !u.esAcudiente) && <UserHistory userId={userId} />}
 
             {/* Menores a cargo — acudiente puro o cliente con menores vinculados */}
             {(u.esAcudiente || (menoresData?.menores.length ?? 0) > 0) && (
